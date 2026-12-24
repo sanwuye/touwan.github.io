@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>上课偷玩手机模拟器 v4.2</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:#12131a;color:#e8e8ee;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;user-select:none;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column}
+.hidden{display:none!important}
+
+/* 像素图锐化 */
+.pixel-sprite{image-rendering:pixelated;image-rendering:crisp-edges;display:block;object-fit:contain}
+
+/* ========== 主页面 ========== */
+#homeScreen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 30%,#1e2235,#0e0f14 75%)}
+.home-top{padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
+.home-logo{font-size:15px;font-weight:800;letter-spacing:.5px;color:#c8ccd8}
+.home-logo span{color:#7aa2f7}
+.home-points{display:flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;background:linear-gradient(135deg,#2a2d3d,#1c1e29);border:1px solid #3a3f52;font-size:14px;font-weight:700;color:#facc15}
+.home-points .ico{font-size:15px}
+.home-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px}
+.home-mascot{width:84px;height:84px;margin-bottom:2px;filter:drop-shadow(0 10px 22px rgba(95,208,199,.35));animation:mascotFloat 3s ease-in-out infinite}
+@keyframes mascotFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.home-title{font-size:24px;font-weight:900;letter-spacing:1px;background:linear-gradient(135deg,#7aa2f7,#a78bfa);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.home-sub{font-size:12px;color:#6b7280;letter-spacing:1px}
+.map-title{font-size:12px;color:#8a8fa8;letter-spacing:1px;margin-bottom:2px;margin-top:4px}
+.diff-row{display:flex;gap:8px;margin-top:2px}
+.diff-btn{padding:12px 16px;border-radius:14px;border:2px solid #2a2d3d;background:#1c1e29;color:#c8ccd8;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:86px;transition:all .15s;font-weight:700}
+.diff-btn span{font-size:10px;color:#8a8fa8;font-weight:500}
+.diff-btn:active{transform:scale(.96)}
+.diff-btn.active{border-color:#3b82f6;background:#1e2a4a;color:#fff;box-shadow:0 4px 16px rgba(59,130,246,.25)}
+.diff-btn.active span{color:#7aa2f7}
+.home-start{margin-top:8px;padding:15px 44px;border-radius:15px;background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border:none;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 8px 28px rgba(59,130,246,.4);letter-spacing:1px}
+.home-start:active{transform:scale(.96)}
+.home-bottom{display:flex;gap:8px;padding:10px 14px 18px}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:11px 4px;border-radius:13px;border:1px solid #2f3346;background:#1c1e29;color:#c8ccd8;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:all .12s;position:relative}
+.nav-btn:active{transform:scale(.96);background:#252836}
+.nav-btn .ico{font-size:19px;line-height:1}
+.nav-btn .cnt{position:absolute;top:3px;right:6px;font-size:9px;color:#facc15;font-weight:700}
+
+/* ========== 模态通用 ========== */
+.modal{position:fixed;inset:0;z-index:30;background:rgba(8,9,14,.96);backdrop-filter:blur(8px);display:flex;flex-direction:column;animation:modalIn .2s}
+@keyframes modalIn{from{opacity:0}to{opacity:1}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #2a2d3d;flex-shrink:0}
+.modal-title{font-size:16px;font-weight:800;letter-spacing:1px}
+.modal-head-right{display:flex;align-items:center;gap:10px}
+.modal-points{font-size:13px;font-weight:700;color:#facc15}
+.modal-close{width:32px;height:32px;border-radius:50%;background:#23263a;border:none;color:#c8ccd8;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.modal-close:active{background:#3a3f52;color:#fff}
+.modal-body{flex:1;overflow-y:auto;padding:14px 16px 24px}
+.modal-body::-webkit-scrollbar{width:4px}
+.modal-body::-webkit-scrollbar-thumb{background:#2a2d3d;border-radius:2px}
+
+.tabs{display:flex;gap:6px;padding:0 16px;margin-top:12px;flex-shrink:0}
+.tab{flex:1;padding:9px;border-radius:10px;border:1px solid #2f3346;background:#1c1e29;color:#8a8fa8;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .12s}
+.tab.active{background:#3b82f6;border-color:#3b82f6;color:#fff}
+
+.dim-card{display:flex;align-items:center;gap:11px;padding:12px;border-radius:12px;background:#1c1e29;border:1px solid #2a2d3d;margin-bottom:8px}
+.dim-icon{font-size:24px;width:38px;text-align:center}
+.dim-info{flex:1}
+.dim-name{font-size:14px;font-weight:800}
+.dim-desc{font-size:11px;color:#8a8fa8;margin-top:2px}
+.dim-btn{padding:9px 14px;border-radius:10px;border:none;background:#3b82f6;color:#fff;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;min-width:74px}
+.dim-btn:disabled{background:#2a2d3d;color:#5a5f75;cursor:not-allowed}
+.dim-btn:active:not(:disabled){transform:scale(.95)}
+
+.item-card{display:flex;align-items:center;gap:11px;padding:12px;border-radius:12px;background:#1c1e29;border:1px solid #2a2d3d;margin-bottom:8px;transition:border-color .15s}
+.item-card.equipped{border-color:#4ade80;background:#1c2a1e}
+.item-icon{font-size:24px;width:38px;text-align:center}
+.item-info{flex:1;min-width:0}
+.item-name{font-size:14px;font-weight:800}
+.item-desc{font-size:11px;color:#8a8fa8;margin-top:2px}
+.item-durs{font-size:10px;color:#6b7280;margin-top:2px}
+.item-btn{padding:8px 13px;border-radius:9px;border:none;background:#3b82f6;color:#fff;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;min-width:66px;flex-shrink:0}
+.item-btn:disabled{background:#2a2d3d;color:#5a5f75;cursor:not-allowed}
+.item-btn.danger{background:#7f1d1d;color:#fca5a5}
+.item-btn:active:not(:disabled){transform:scale(.95)}
+
+.bag-status{padding:10px 12px;border-radius:10px;background:#1a1c26;border:1px solid #2a2d3d;font-size:12px;color:#8a8fa8;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.bag-status b{color:#4ade80;font-size:14px}
+.bag-section-title{font-size:11px;color:#6b7280;margin:14px 0 8px;letter-spacing:1px;font-weight:700}
+
+.helper-card{display:flex;align-items:center;gap:11px;padding:13px;border-radius:12px;background:#1c1e29;border:1px solid #2a2d3d;margin-bottom:9px;transition:border-color .15s}
+.helper-card.equipped{border-color:#a78bfa;background:#1e1a2e}
+.helper-card.locked{opacity:.85}
+.helper-icon{font-size:26px;width:40px;text-align:center}
+.helper-info{flex:1;min-width:0}
+.helper-name{font-size:14px;font-weight:800}
+.helper-desc{font-size:11px;color:#8a8fa8;margin-top:2px;line-height:1.4}
+.helper-price{font-size:10px;color:#7aa2f7;margin-top:3px;font-weight:700}
+.helper-btn{padding:9px 13px;border-radius:10px;border:none;background:#3b82f6;color:#fff;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;min-width:76px;flex-shrink:0}
+.helper-btn.unlock{background:#a78bfa;color:#fff}
+.helper-btn.active{background:#4ade80;color:#0a0a0f}
+.helper-btn:disabled{background:#2a2d3d;color:#5a5f75;cursor:not-allowed}
+.helper-btn:active:not(:disabled){transform:scale(.95)}
+
+.ach-header{font-size:12px;color:#8a8fa8;margin-bottom:12px;text-align:center}
+.ach-header b{color:#facc15}
+.ach-group{margin-bottom:16px}
+.ach-group-title{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:7px;padding:0 2px}
+.ach-group-title.common{color:#9ca3af}
+.ach-group-title.rare{color:#60a5fa}
+.ach-group-title.epic{color:#a78bfa}
+.ach-group-title.legend{color:#facc15}
+.ach-card{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;background:#1c1e29;border:1px solid #2a2d3d;margin-bottom:5px;transition:all .15s}
+.ach-card.unlocked{border-color:#4ade80;background:#1a2a1e}
+.ach-card.unlocked.common{border-color:#9ca3af;background:#22242e}
+.ach-card.unlocked.rare{border-color:#60a5fa;background:#1a2535}
+.ach-card.unlocked.epic{border-color:#a78bfa;background:#231e35}
+.ach-card.unlocked.legend{border-color:#facc15;background:#2a2315}
+.ach-card.locked{opacity:.55}
+.ach-icon{font-size:19px;width:30px;text-align:center;flex-shrink:0}
+.ach-info{flex:1;min-width:0}
+.ach-name{font-size:12.5px;font-weight:700}
+.ach-desc{font-size:10.5px;color:#8a8fa8;margin-top:1px}
+.ach-pts{font-size:11px;font-weight:700;color:#facc15;flex-shrink:0}
+
+/* ========== 游戏 HUD ========== */
+#gameScreen{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column}
+#hud{padding:8px 12px 10px;background:linear-gradient(180deg,#1c1e29,#15161f);border-bottom:1px solid #2a2d3d;flex-shrink:0}
+.hud-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.status-tag{font-size:12px;font-weight:700;padding:3px 12px;border-radius:20px;background:#2a2d3d;transition:all .25s}
+.timer{font-size:13px;color:#aab0c8;font-variant-numeric:tabular-nums;font-weight:600}
+.bar-row{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.bar-name{font-size:11px;color:#8a8fa8;width:30px;flex-shrink:0;font-weight:600}
+.bar-wrap{flex:1;height:14px;border-radius:7px;background:#252836;overflow:hidden;position:relative;box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+.bar-fill{height:100%;width:0%;border-radius:7px;transition:width .1s linear}
+.bar-fill.susp{background:linear-gradient(90deg,#4ade80,#facc15 55%,#f87171)}
+.bar-fill.expo{background:linear-gradient(90deg,#facc15,#f87171);box-shadow:0 0 8px rgba(248,113,113,.8)}
+.bar-fill.disg{background:linear-gradient(90deg,#60a5fa,#a78bfa)}
+.bar-val{font-size:11px;color:#c8ccd8;width:36px;text-align:right;flex-shrink:0;font-variant-numeric:tabular-nums;font-weight:600}
+.bar-val.warn{color:#f87171;animation:valPulse .6s infinite}
+@keyframes valPulse{0%,100%{opacity:1}50%{opacity:.4}}
+.hud-stats{display:flex;justify-content:space-between;font-size:11px;color:#8a8fa8;margin-top:4px;padding-top:6px;border-top:1px solid #23263a}
+.hud-stats b{color:#e8e8ee;font-variant-numeric:tabular-nums}
+#comboTag{color:#facc15;font-weight:700;opacity:0;transition:opacity .2s}
+#comboTag.on{opacity:1}
+
+#stage{position:relative;flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#0e0f14;min-height:0}
+#stage::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 100px rgba(247,118,142,0);transition:box-shadow .1s;z-index:6}
+#stage.danger::after{box-shadow:inset 0 0 110px rgba(247,118,142,.75);animation:dangerPulse .5s infinite}
+@keyframes dangerPulse{0%,100%{box-shadow:inset 0 0 110px rgba(247,118,142,.7)}50%{box-shadow:inset 0 0 150px rgba(247,118,142,.95)}}
+#stage.warn::after{box-shadow:inset 0 0 90px rgba(250,204,21,.55)}
+#stage.window::after{box-shadow:inset 0 0 130px rgba(59,130,246,.85);animation:dangerPulse .35s infinite}
+
+#classroom{position:absolute;inset:0;z-index:1;opacity:0;transition:opacity .25s;background:linear-gradient(180deg,#3a3f52,#1e2029 70%,#15161f);pointer-events:none}
+#classroom.show{opacity:1}
+.blackboard{position:absolute;top:6%;left:12%;right:12%;height:22%;background:#2d4a3e;border:5px solid #6b5a3e;border-radius:4px;box-shadow:inset 0 0 30px rgba(0,0,0,.5)}
+.podium{position:absolute;bottom:26%;left:50%;transform:translateX(-50%);width:120px;height:34px;background:#4a3c2a;border-radius:6px;box-shadow:0 6px 0 #2e2519}
+.desk-front{position:absolute;bottom:0;left:0;right:0;height:20%;background:linear-gradient(180deg,#2a2d3d,#1a1c26);border-top:2px solid #3a3f52}
+.teacher{position:absolute;left:50%;top:34%;transform:translate(-50%,0);transition:left .5s,top .5s,transform .5s;width:60px;z-index:2}
+.t-head{position:relative;overflow:hidden;width:28px;height:28px;border-radius:50%;background:#f5c9a0;margin:0 auto;box-shadow:0 0 0 2px #2a2d3d}
+.t-body{width:60px;height:72px;border-radius:26px 26px 10px 10px;background:#4a5a7a;margin-top:-4px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.teacher.gaze .t-head{box-shadow:0 0 0 2px #2a2d3d,0 0 12px 4px rgba(247,118,142,.8)}
+.eye{position:absolute;top:38%;width:5px;height:5px;border-radius:50%;background:#f7768e;opacity:0;transition:opacity .2s;box-shadow:0 0 8px 2px rgba(247,118,142,.9)}
+.eye.left{left:24%}
+.eye.right{right:24%}
+.teacher.gaze .eye{opacity:1;animation:eyeGlow .8s infinite}
+@keyframes eyeGlow{0%,100%{box-shadow:0 0 8px 2px rgba(247,118,142,.9)}50%{box-shadow:0 0 14px 4px rgba(247,118,142,1)}}
+.gaze-layer{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;opacity:0;transition:opacity .15s}
+.gaze-layer.on{opacity:1}
+#gazeBeam{transition:fill .15s,stroke .15s}
+#gazeDot{transition:fill .15s}
+.gaze-layer.watching #gazeBeam{fill:rgba(247,118,142,.15);stroke:rgba(247,118,142,.55);stroke-width:2}
+.gaze-layer.watching #gazeDot{fill:rgba(247,118,142,.85)}
+.gaze-layer.warn #gazeBeam{fill:rgba(250,204,21,.13);stroke:rgba(250,204,21,.5);stroke-width:2;animation:beamPulse .5s infinite}
+.gaze-layer.warn #gazeDot{fill:rgba(250,204,21,.75);animation:beamPulse .5s infinite}
+@keyframes beamPulse{0%,100%{opacity:.55}50%{opacity:1}}
+
+#phone{position:relative;z-index:4;height:min(78%,420px);aspect-ratio:9/16;background:#0a0a0f;border-radius:26px;border:3px solid #2a2d3d;box-shadow:0 20px 60px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.05);transition:transform .25s,opacity .25s,filter .25s;display:flex;flex-direction:column;overflow:hidden}
+#phone.lookup{transform:translateY(32%) scale(.78);opacity:.2}
+#phone.hidden-phone{filter:brightness(.3) saturate(.5)}
+#phone.vibrate{animation:vibrate .07s infinite}
+@keyframes vibrate{0%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}100%{transform:translateX(0)}}
+#phoneScreen{flex:1;position:relative;overflow:hidden;background:#0a0a0f}
+.panel{position:absolute;inset:0;display:none;flex-direction:column;padding:12px}
+.panel.active{display:flex}
+
+.video-card{flex:1;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:transform .1s;background:linear-gradient(135deg,#ff9a9e,#fecfef);box-shadow:inset 0 0 40px rgba(0,0,0,.15);position:relative}
+.video-card:active{transform:scale(.97)}
+.video-emoji{font-size:58px;line-height:1}
+.video-title{font-size:15px;font-weight:700;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.video-meta{font-size:10px;color:rgba(255,255,255,.75)}
+.video-like{position:absolute;right:10px;bottom:10px;font-size:22px;cursor:pointer;transition:transform .1s;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+.video-like:active{transform:scale(1.3)}
+
+.game-area{flex:1;position:relative;border-radius:16px;background:radial-gradient(circle at 50% 45%,#1e2a4a,#0b1120);overflow:hidden;border:1px solid #2a3550}
+.game-target{position:absolute;width:62px;height:62px;display:flex;align-items:center;justify-content:center;cursor:pointer;transform:translate(-50%,-50%);transition:transform .06s;filter:drop-shadow(0 0 12px rgba(95,208,199,.7));padding:2px}
+.game-target:active{transform:translate(-50%,-50%) scale(.85)}
+.game-target.hit{animation:hitPop .2s}
+@keyframes hitPop{0%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.35);opacity:.6}100%{transform:translate(-50%,-50%) scale(0);opacity:0}}
+.game-hud{position:absolute;top:8px;left:10px;font-size:11px;color:#93c5fd;font-weight:600}
+
+.chat-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:4px}
+.chat-list::-webkit-scrollbar{width:0}
+.chat-msg{max-width:82%;padding:7px 11px;border-radius:12px;font-size:12.5px;line-height:1.4;word-break:break-word}
+.chat-msg.them{align-self:flex-start;background:#2a2d3d;border-bottom-left-radius:4px}
+.chat-msg.me{align-self:flex-end;background:#3b82f6;border-bottom-right-radius:4px}
+.reply-btn{margin-top:6px;padding:10px;border-radius:10px;background:#3b82f6;font-size:12.5px;font-weight:600;border:none;color:#fff;cursor:pointer;font-family:inherit;position:relative;overflow:hidden}
+.reply-btn:active{transform:scale(.97)}
+.reply-btn .progress{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.25);width:0%;transition:width .05s linear}
+
+#soundCue{position:absolute;right:10px;bottom:10px;z-index:7;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none}
+.cue{font-size:11px;padding:3px 8px;border-radius:12px;background:rgba(20,22,30,.85);border:1px solid #2a2d3d;color:#c8ccd8;backdrop-filter:blur(4px);animation:cueIn .2s}
+@keyframes cueIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+#patrolDist{position:absolute;left:10px;top:10px;z-index:7;font-size:11px;padding:3px 8px;border-radius:12px;background:rgba(20,22,30,.85);border:1px solid #ff9e64;color:#ff9e64;display:none}
+#patrolDist.on{display:block}
+
+#toast{position:fixed;top:42%;left:50%;transform:translate(-50%,-50%) scale(.9);z-index:65;padding:12px 22px;border-radius:14px;font-size:14px;font-weight:700;background:rgba(20,22,30,.96);border:1px solid #3a3f52;color:#fff;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;text-align:center;max-width:82vw}
+#toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#toast.good{border-color:#4ade80;color:#4ade80}
+#toast.warn{border-color:#facc15;color:#facc15}
+#toast.danger{border-color:#f87171;color:#f87171}
+
+#controls{flex-shrink:0;display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px;background:#15161f;border-top:1px solid #2a2d3d}
+.btn-row{display:flex;gap:6px}
+.btn-row button{flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;gap:5px;font-family:inherit;font-size:13px;font-weight:700;border-radius:11px;border:1px solid #2f3346;color:#c8ccd8;background:#23263a;cursor:pointer;transition:background .12s,transform .1s,border-color .12s,color .12s;touch-action:none;position:relative;padding:0 4px}
+.btn-row button:active{transform:scale(.95);background:#32364a;border-color:#4a5a7a;color:#fff}
+.btn-row button .ico{font-size:17px;line-height:1}
+.btn-row button .lbl{font-size:12px;white-space:nowrap}
+.btn-row button .cnt{position:absolute;top:2px;right:5px;font-size:9px;font-style:normal;color:#facc15;font-weight:700}
+.app-btn.active{background:#3b82f6;border-color:#3b82f6;color:#fff}
+.app-btn.active:active{background:#2563eb}
+.act-btn{background:#252836}
+#btnLookUp{background:#233326;border-color:#2f4433;color:#a8d5b5}
+#btnLookUp:active,#btnLookUp.active{background:#2d4433;border-color:#4ade80;color:#fff}
+#btnHide.on{background:#4a3a2d;border-color:#ff9e64;color:#ffb37a}
+#btnHide.on:active{background:#5a4433}
+.btn-row button:disabled{opacity:.35;cursor:not-allowed}
+.btn-row button:disabled:active{transform:none;background:#23263a;border-color:#2f3346}
+
+/* ========== 过渡占位层 ========== */
+#transitionOverlay{position:fixed;inset:0;z-index:55;background:rgba(8,9,14,.92);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;cursor:pointer}
+#animSlot{width:min(78vw,280px);height:220px;border:2px dashed #3a3f52;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(28,30,41,.55);position:relative;overflow:hidden}
+#transSprite{width:104px;height:104px;animation:animPop .5s cubic-bezier(.2,1.4,.4,1);filter:drop-shadow(0 8px 24px rgba(95,208,199,.45))}
+#transSprite.fail{filter:drop-shadow(0 0 26px rgba(248,113,113,.85)) hue-rotate(-60deg) saturate(1.4)}
+#transSprite.win{filter:drop-shadow(0 0 26px rgba(74,222,128,.85))}
+@keyframes animPop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+#animSlot .anim-tag{font-size:11px;color:#6b7280;letter-spacing:1px}
+#transitionTitle{font-size:22px;font-weight:900;letter-spacing:1px}
+#transitionSub{font-size:13px;color:#9aa0b8}
+#transitionSkip{font-size:11px;color:#6b7280;margin-top:4px}
+
+/* ========== 结算 ========== */
+.overlay{position:fixed;inset:0;z-index:40;background:rgba(8,9,14,.96);backdrop-filter:blur(6px);display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding:24px 18px 36px;overflow-y:auto;text-align:center}
+.end-inner{margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:9px;width:100%;max-width:360px}
+.overlay h2{font-size:20px;flex-shrink:0}
+.overlay p{font-size:13px;color:#9aa0b8;line-height:1.6}
+.big-btn{margin-top:4px;padding:13px 32px;border-radius:13px;background:#3b82f6;color:#fff;border:none;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;box-shadow:0 8px 24px rgba(59,130,246,.35)}
+.big-btn:active{transform:scale(.96)}
+.big-btn.ghost{background:#23263a;box-shadow:none;border:1px solid #3a3f52;padding:12px 20px;font-size:13px}
+.end-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:2px}
+.stat{background:#1c1e29;border:1px solid #2a2d3d;border-radius:11px;padding:10px 6px}
+.stat b{display:block;font-size:18px;color:#fff;margin-bottom:2px}
+.stat span{font-size:10.5px;color:#8a8fa8}
+.rating{font-size:36px;line-height:1.1;font-weight:900;background:linear-gradient(135deg,#facc15,#f87171);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-top:0}
+.end-earned{padding:9px 14px;border-radius:11px;background:linear-gradient(135deg,#2a2315,#1c1e29);border:1px solid #facc15;font-size:13px;font-weight:700;color:#facc15;width:100%}
+.end-earned .break{font-size:10.5px;color:#c8ccd8;font-weight:500;margin-top:3px;line-height:1.45;word-break:break-word}
+.end-unlocks{width:100%;max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding-right:2px}
+.end-unlocks::-webkit-scrollbar{width:3px}
+.end-unlocks::-webkit-scrollbar-thumb{background:#2a2d3d;border-radius:2px}
+.unlock-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;background:#1c1e29;border:1px solid #4ade80;font-size:12px;color:#4ade80;font-weight:700;flex-shrink:0}
+.unlock-row .pts{margin-left:auto;color:#facc15}
+.end-btns{display:flex;gap:8px;margin-top:6px;align-items:center;flex-wrap:wrap;justify-content:center;flex-shrink:0}
+
+#shareModal{z-index:60}
+#shareCardWrap{width:min(92vw,360px);display:flex;flex-direction:column;align-items:center;gap:10px;margin:auto 0}
+#shareCardWrap canvas{width:100%;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.7);display:block}
+.share-actions{display:flex;gap:10px;margin-top:6px}
+</style>
+</head>
+<body>
+
+<!-- ========== 主页面 ========== -->
+<div id="homeScreen">
+  <div class="home-top">
+    <div class="home-logo">📱 上课偷玩<span>模拟器</span></div>
+    <div class="home-points"><span class="ico">💰</span><span data-points>0</span></div>
+  </div>
+  <div class="home-center">
+    <img id="homeMascot" class="pixel-sprite home-mascot" alt="像素团子">
+    <div class="home-title">上课偷玩手机模拟器</div>
+    <div class="home-sub">别被老师发现</div>
+    <div class="map-title">选择课堂</div>
+    <div class="diff-row">
+      <button class="diff-btn" data-diff="easy"><b>自习课</b><span>简单</span></button>
+      <button class="diff-btn active" data-diff="normal"><b>普通课</b><span>标准</span></button>
+      <button class="diff-btn" data-diff="hard"><b>班主任课</b><span>困难</span></button>
+    </div>
+    <button id="btnStart" class="home-start">开始上课</button>
+  </div>
+  <div class="home-bottom">
+    <button class="nav-btn" id="navShop"><span class="ico">🛒</span><span>商店</span></button>
+    <button class="nav-btn" id="navHelper"><span class="ico">🤝</span><span>人情世故</span><i class="cnt" id="helperCnt"></i></button>
+    <button class="nav-btn" id="navBag"><span class="ico">🎒</span><span>书包</span><i class="cnt" id="bagCnt"></i></button>
+    <button class="nav-btn" id="navAch"><span class="ico">🏆</span><span>成就</span><i class="cnt" id="achCnt"></i></button>
+  </div>
+</div>
+
+<!-- ========== 游戏界面 ========== -->
+<div id="gameScreen" class="hidden">
+  <div id="hud">
+    <div class="hud-top">
+      <span id="teacherStatus" class="status-tag">讲课</span>
+      <span id="timeLeft" class="timer">02:30</span>
+    </div>
+    <div class="bar-row"><span class="bar-name">怀疑</span><div class="bar-wrap"><div id="suspicionFill" class="bar-fill susp"></div></div><span class="bar-val" id="suspicionVal">0%</span></div>
+    <div class="bar-row"><span class="bar-name">暴露</span><div class="bar-wrap"><div id="exposeFill" class="bar-fill expo"></div></div><span class="bar-val" id="exposeVal">0%</span></div>
+    <div class="bar-row"><span class="bar-name">伪装</span><div class="bar-wrap"><div id="disguiseFill" class="bar-fill disg"></div></div><span class="bar-val" id="disguiseVal">0%</span></div>
+    <div class="hud-stats">
+      <span>偷玩 <b id="phoneTime">0.0</b>s</span>
+      <span>得分 <b id="score">0</b></span>
+      <span id="comboTag">连击 ×0</span>
+    </div>
+  </div>
+
+  <div id="stage">
+    <div id="classroom">
+      <div class="blackboard"></div>
+      <div class="podium"></div>
+      <div id="teacher" class="teacher"><div class="t-head"><span class="eye left"></span><span class="eye right"></span></div><div class="t-body"></div></div>
+      <svg id="gazeLayer" class="gaze-layer" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <polygon id="gazeBeam" points="0,0 0,0 0,0"></polygon>
+        <circle id="gazeDot" cx="0" cy="0" r="0"></circle>
+      </svg>
+      <div class="desk-front"></div>
+    </div>
+
+    <div id="phone">
+      <div id="phoneScreen">
+        <div id="panelVideo" class="panel active">
+          <div class="video-card" id="videoCard">
+            <div class="video-emoji" id="videoEmoji">🐱</div>
+            <div class="video-title" id="videoTitle">猫咪打哈欠</div>
+            <div class="video-meta">点击切换下一个</div>
+            <div class="video-like" id="videoLike">🤍</div>
+          </div>
+        </div>
+        <div id="panelGame" class="panel">
+          <div class="game-area" id="gameArea">
+            <div class="game-hud">打地鼠 <b id="gameHits">0</b></div>
+            <div class="game-target" id="gameTarget">
+              <img id="gameTargetImg" class="pixel-sprite" style="width:100%;height:100%" alt="target">
+            </div>
+          </div>
+        </div>
+        <div id="panelChat" class="panel">
+          <div class="chat-list" id="chatList"></div>
+          <button id="btnReply" class="reply-btn">按住回复<span class="progress" id="replyProgress"></span></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="patrolDist">👣 老师距离 <b id="patrolDistNum">100</b>%</div>
+    <div id="soundCue"></div>
+  </div>
+
+  <div id="controls">
+    <div class="btn-row">
+      <button id="btnAppVideo" class="app-btn active"><span class="ico">📱</span><span class="lbl">短视频</span></button>
+      <button id="btnAppGame" class="app-btn"><span class="ico">🎮</span><span class="lbl">小游戏</span></button>
+      <button id="btnAppChat" class="app-btn"><span class="ico">💬</span><span class="lbl">聊天</span></button>
+    </div>
+    <div class="btn-row">
+      <button id="btnLookUp" class="act-btn"><span class="ico">👀</span><span class="lbl">抬头</span></button>
+      <button id="btnHide" class="act-btn"><span class="ico">🙈</span><span class="lbl">藏手机</span></button>
+      <button id="btnMute" class="act-btn"><span class="ico">🔇</span><span class="lbl">静音</span><i class="cnt" id="muteCnt">2</i></button>
+      <button id="btnBoard" class="act-btn"><span class="ico">📖</span><span class="lbl">挡板</span><i class="cnt" id="boardCnt">2</i></button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 商店模态 ========== -->
+<div id="shopModal" class="modal hidden">
+  <div class="modal-head">
+    <div class="modal-title">🛒 商店</div>
+    <div class="modal-head-right"><span class="modal-points"><span data-points>0</span> 分</span><button class="modal-close" data-close="shopModal">✕</button></div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" data-tab="dims">属性加点</button>
+    <button class="tab" data-tab="items">道具商店</button>
+  </div>
+  <div class="modal-body" id="shopBody"></div>
+</div>
+
+<!-- ========== 人情世故模态 ========== -->
+<div id="helperModal" class="modal hidden">
+  <div class="modal-head">
+    <div class="modal-title">🤝 人情世故</div>
+    <div class="modal-head-right"><span class="modal-points"><span data-points>0</span> 分</span><button class="modal-close" data-close="helperModal">✕</button></div>
+  </div>
+  <div class="modal-body">
+    <div style="font-size:11px;color:#6b7280;margin-bottom:12px;text-align:center;line-height:1.6">解锁后，每次触发才扣分 · 未触发不扣分<br>每局只能启用 1 个</div>
+    <div id="helperList"></div>
+  </div>
+</div>
+
+<!-- ========== 书包模态 ========== -->
+<div id="bagModal" class="modal hidden">
+  <div class="modal-head">
+    <div class="modal-title">🎒 我的书包</div>
+    <div class="modal-head-right"><span class="modal-points"><span data-points>0</span> 分</span><button class="modal-close" data-close="bagModal">✕</button></div>
+  </div>
+  <div class="modal-body">
+    <div class="bag-status"><span>装备槽</span><b id="bagStatus">0 / 4</b></div>
+    <div class="bag-section-title">已装备（每局自动生效）</div>
+    <div id="bagEquipped"></div>
+    <div class="bag-section-title">全部库存</div>
+    <div id="bagInventory"></div>
+  </div>
+</div>
+
+<!-- ========== 成就模态 ========== -->
+<div id="achModal" class="modal hidden">
+  <div class="modal-head">
+    <div class="modal-title">🏆 成就</div>
+    <div class="modal-head-right"><button class="modal-close" data-close="achModal">✕</button></div>
+  </div>
+  <div class="modal-body" id="achBody"></div>
+</div>
+
+<!-- ========== 过渡占位层 ========== -->
+<div id="transitionOverlay" class="hidden">
+  <div id="animSlot">
+    <img id="transSprite" class="pixel-sprite" alt="trans">
+    <div class="anim-tag" id="transTag">动画预留区域 #animSlot</div>
+  </div>
+  <div id="transitionTitle">被发现了！</div>
+  <div id="transitionSub">老师正朝你走来...</div>
+  <div id="transitionSkip">点击任意处跳过</div>
+</div>
+
+<!-- ========== 结算 ========== -->
+<div id="endScreen" class="overlay hidden">
+  <div class="end-inner">
+    <h2 id="endTitle">被发现了！</h2>
+    <p id="endReason"></p>
+    <div class="rating" id="endRating">B</div>
+    <div class="end-stats" id="endStats"></div>
+    <div class="end-earned" id="endEarned"></div>
+    <div class="end-unlocks" id="endUnlocks"></div>
+    <div class="end-btns">
+      <button id="btnShare" class="big-btn ghost">📤 分享卡片</button>
+      <button id="btnRestart" class="big-btn">再来一局</button>
+      <button id="btnHome" class="big-btn ghost">🏠 返回主页</button>
+    </div>
+  </div>
+</div>
+
+<div id="shareModal" class="overlay hidden">
+  <div id="shareCardWrap"></div>
+  <div class="share-actions">
+    <button id="btnDownload" class="big-btn ghost">💾 下载图片</button>
+    <button id="btnCloseShare" class="big-btn">关闭</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= 像素团子素材（还原上传图） ================= */
+// 后续若换成本地图片，把下面改成 'sprite.png' 即可
+const SPRITE_URL_OVERRIDE = 'icon_points.png';
+
+function buildSlimeDataURL(scale){
+  scale = scale || 24;
+  const grid = [
+    "......DDDDDD....",
+    ".....DWWWWDD....",
+    "....DWLLLLDDD...",
+    "...DWLLLLLDDD...",
+    "..DDWLLWWWDDD...",
+    "..DWWLLLMDCMMD..",
+    ".DDWLLLMLMLMDMD.",
+    ".DWLLMMMMMMDDMD.",
+    ".DWLMMMMMMMDMMD.",
+    ".DDLLMMMMMDDMMD.",
+    ".DLLLLDDDDMMMMD.",
+    "..DLLMMMMMMDMD..",
+    "...DMMMMLLMDD...",
+    "....DDMMMMDD....",
+    ".....DDDDDD.....",
+    "................"
+  ];
+  const palette = {
+    'D':'#21464f',
+    'C':'#3aa39d',
+    'M':'#5fd0c7',
+    'L':'#9af0e7',
+    'W':'#e4fffb'
+  };
+  const rows = grid.length, cols = grid[0].length;
+  const c = document.createElement('canvas');
+  c.width = cols * scale;
+  c.height = rows * scale;
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  for (let y = 0; y < rows; y++){
+    for (let x = 0; x < cols; x++){
+      const ch = grid[y][x];
+      if (palette[ch]){
+        ctx.fillStyle = palette[ch];
+        ctx.fillRect(x * scale, y * scale, scale, scale);
+      }
+    }
+  }
+  return c.toDataURL('image/png');
+}
+
+let SPRITE_URL = '';
+function initSprite(){
+  SPRITE_URL = SPRITE_URL_OVERRIDE || buildSlimeDataURL(24);
+  $('homeMascot').src = SPRITE_URL;
+  $('gameTargetImg').src = SPRITE_URL;
+  $('transSprite').src = SPRITE_URL;
+}
+
+/* ================= 配置 ================= */
+const CFG = { callTimeout:1.5, warnWindow:0.8, MAX_EQUIP:4 };
+const SAVE_KEY = 'phone_in_class_v3';
+
+const APPS = {
+  video: { gain:1.0, risk:1.0 },
+  game:  { gain:1.4, risk:1.6 },
+  chat:  { gain:1.1, risk:1.3 },
+};
+
+const TEACHER_STATES = {
+  lecture:  { name:'讲课', risk:6,  min:4,   max:7,   color:'#7aa2f7', watching:false },
+  board:    { name:'板书', risk:2,  min:3,   max:5,   color:'#9ece6a', watching:false },
+  question: { name:'提问', risk:12, min:2,   max:3.5, color:'#e0af68', watching:true  },
+  patrol:   { name:'巡堂', risk:20, min:3,   max:5,   color:'#ff9e64', watching:true  },
+  stare:    { name:'盯梢', risk:30, min:1.5, max:2.5, color:'#f7768e', watching:true  },
+};
+
+const DIFFICULTIES = {
+  easy: { key:'easy', name:'自习课', color:'#9ece6a', duration:180, catchTime:2.0, patrolSpeed:18, callProb:0.2, eventInterval:[24,36],
+    pools:{ lecture:['board','board','board','lecture','lecture','question'], board:['lecture','lecture','board'], question:['lecture','board'], patrol:['lecture','lecture'], stare:['lecture'] } },
+  normal: { key:'normal', name:'普通课', color:'#7aa2f7', duration:150, catchTime:1.5, patrolSpeed:22, callProb:0.4, eventInterval:[16,26],
+    pools:{ lecture:['board','board','question','patrol','lecture','lecture'], board:['lecture','lecture','question'], question:['lecture','board'], patrol:['lecture','lecture','question'], stare:['lecture'] } },
+  hard: { key:'hard', name:'班主任课', color:'#f7768e', duration:120, catchTime:1.2, patrolSpeed:28, callProb:0.6, eventInterval:[10,18],
+    pools:{ lecture:['board','question','patrol','stare','lecture'], board:['lecture','question'], question:['lecture','board'], patrol:['lecture','question','stare'], stare:['lecture','patrol'] } },
+};
+let D = DIFFICULTIES.normal;
+let currentDiffKey = 'normal';
+
+const VIDEOS = [
+  { emoji:'🐱', title:'猫咪打哈欠',   bg:'linear-gradient(135deg,#ff9a9e,#fecfef)' },
+  { emoji:'🍜', title:'深夜拉面探店', bg:'linear-gradient(135deg,#ffecd2,#fcb69f)' },
+  { emoji:'🎮', title:'游戏高光时刻', bg:'linear-gradient(135deg,#a18cd1,#fbc2eb)' },
+  { emoji:'🏋️', title:'健身挑战',     bg:'linear-gradient(135deg,#84fab0,#8fd3f4)' },
+  { emoji:'🐶', title:'狗狗学走路',   bg:'linear-gradient(135deg,#ffd1ff,#fad0c4)' },
+  { emoji:'🌊', title:'海边日落',     bg:'linear-gradient(135deg,#89f7fe,#66a6ff)' },
+];
+
+const CHAT_MSGS = ['在干嘛呢？','哈哈哈哈哈哈','晚上一起吃饭？','你作业写完了吗','快看这个视频','下课了没','老师刚才是不是看你了','笑死我了'];
+
+const ITEMS = {
+  mutePack:    { name:'静音贴',   icon:'🔇', price:12, dur:1, desc:'本局静音次数 +2' },
+  boardPack:   { name:'挡板',     icon:'📖', price:12, dur:1, desc:'本局挡板次数 +2' },
+  earplug:     { name:'隔音耳塞', icon:'🎧', price:30, dur:1, desc:'震动/来电免疫' },
+  luckyPen:    { name:'幸运笔',   icon:'🖊️', price:40, dur:1, desc:'怀疑爆表降到60%' },
+  privacyFilm: { name:'防窥贴',   icon:'🕶️', price:50, dur:2, desc:'暴露风险 ×0.6' },
+  powerBank:   { name:'充电宝',   icon:'🔋', price:60, dur:3, desc:'本局时长 +15秒' },
+};
+
+const HELPERS = {
+  deskmate:    { name:'同桌',   icon:'🙋', unlock:30, use:55, desc:'暴露将满时替你挡一次' },
+  homeroom:    { name:'班主任', icon:'👨‍🏫', unlock:35, use:65, desc:'失败时不消耗充电宝/防窥贴/幸运笔耐久' },
+  classLeader: { name:'班长',   icon:'🎓', unlock:25, use:50, desc:'被点名时帮你作答，共2次' },
+};
+
+const DIMS = {
+  stealth: { name:'隐蔽', icon:'🕶️', desc:'怀疑增长 -5%/级', max:4, costs:[15,25,40,60] },
+  trust:   { name:'信任', icon:'🤝', desc:'怀疑上限 +15/级', max:4, costs:[15,25,40,60] },
+  wisdom:  { name:'智慧', icon:'🧠', desc:'答对率 +9%/级',  max:4, costs:[15,25,40,60] },
+  agility: { name:'迅捷', icon:'⚡', desc:'收益 +8%/级',    max:4, costs:[15,25,40,60] },
+  skill:   { name:'技巧', icon:'✋', desc:'静音/挡板 +1/级',max:4, costs:[15,25,40,60] },
+};
+
+const ACHIEVEMENTS = [
+  { id:'first_play',    name:'初次偷玩',   desc:'完成第一局',             rarity:'common', points:6 },
+  { id:'video_novice',  name:'短视频新手', desc:'单局滑动视频 3 次',      rarity:'common', points:6 },
+  { id:'game_novice',   name:'游戏新手',   desc:'单局点击目标 3 次',      rarity:'common', points:6 },
+  { id:'chat_novice',   name:'聊天新手',   desc:'单局发送 1 条消息',      rarity:'common', points:6 },
+  { id:'first_lookup',  name:'初次抬头',   desc:'首次使用抬头',           rarity:'common', points:6 },
+  { id:'hide_master',   name:'藏手机达人', desc:'单局藏手机 3 次',        rarity:'common', points:6 },
+  { id:'speed_hand',    name:'手速党',     desc:'单局主动操作 10 次',     rarity:'common', points:6 },
+  { id:'mute_first',    name:'静音初体验', desc:'首次使用静音',           rarity:'common', points:6 },
+  { id:'board_first',   name:'挡板初体验', desc:'首次使用挡板',           rarity:'common', points:6 },
+  { id:'first_win',     name:'首次通关',   desc:'首次存活到下课',         rarity:'common', points:6 },
+  { id:'combo2',        name:'连击 2',     desc:'单局连击达 2',           rarity:'common', points:6 },
+  { id:'score50',       name:'得分开张',   desc:'单局得分 ≥50',           rarity:'common', points:6 },
+  { id:'no_suspicion',  name:'零怀疑通关', desc:'存活且最终怀疑 ≤10',     rarity:'rare', points:15 },
+  { id:'quick_hide',    name:'秒藏',       desc:'老师注视后 0.3 秒内藏手机', rarity:'rare', points:15 },
+  { id:'near_miss',     name:'极限逃生',   desc:'暴露条达 90% 以上仍未失败', rarity:'rare', points:15 },
+  { id:'combo3',        name:'连击 3',     desc:'单局连击达 3',           rarity:'rare', points:15 },
+  { id:'all_apps',      name:'全能应用',   desc:'单局三个应用都使用过',   rarity:'rare', points:15 },
+  { id:'score100',      name:'高分手',     desc:'单局得分 ≥100',          rarity:'rare', points:15 },
+  { id:'answer_ok',     name:'点名应答',   desc:'成功答对一次提问',       rarity:'rare', points:15 },
+  { id:'video_pro',     name:'短视频达人', desc:'单局滑动视频 15 次',     rarity:'rare', points:15 },
+  { id:'game_pro',      name:'游戏达人',   desc:'单局点击目标 15 次',     rarity:'rare', points:15 },
+  { id:'chat_pro',      name:'聊天达人',   desc:'单局发送 5 条消息',      rarity:'rare', points:15 },
+  { id:'mute_pro',      name:'静音大师',   desc:'单局使用静音 2 次',      rarity:'rare', points:15 },
+  { id:'board_pro',     name:'挡板大师',   desc:'单局使用挡板 2 次',      rarity:'rare', points:15 },
+  { id:'actor',         name:'影帝',       desc:'单局伪装值满 100',       rarity:'epic', points:30 },
+  { id:'combo5',        name:'连击 5',     desc:'单局连击达 5',           rarity:'epic', points:30 },
+  { id:'s_rank',        name:'S 级课堂',   desc:'任一难度拿到 S 评级',    rarity:'epic', points:30 },
+  { id:'hard_win',      name:'班主任课通关', desc:'班主任课存活',         rarity:'epic', points:30 },
+  { id:'score200',      name:'高分手 2',   desc:'单局得分 ≥200',          rarity:'epic', points:30 },
+  { id:'no_susp_normal',name:'无伤普通',   desc:'普通课零怀疑存活',       rarity:'epic', points:30 },
+  { id:'all_pro',       name:'全应用精通', desc:'三应用各操作 20 次',     rarity:'epic', points:30 },
+  { id:'answer_3',      name:'智慧应答',   desc:'连续答对 3 次提问',      rarity:'epic', points:30 },
+  { id:'no_expose',     name:'完美藏匿',   desc:'整局未触发任何暴露',     rarity:'epic', points:30 },
+  { id:'item_master',   name:'道具大师',   desc:'单局使用 3 种不同道具',  rarity:'epic', points:30 },
+  { id:'hard_s',        name:'无敌学霸',   desc:'班主任课拿 S 评级',      rarity:'legend', points:60 },
+  { id:'perfect',       name:'完美课堂',   desc:'零怀疑 + 班主任课 + 存活', rarity:'legend', points:60 },
+  { id:'extreme',       name:'极限偷玩',   desc:'单局偷玩时长 ≥ 时长70%', rarity:'legend', points:60 },
+  { id:'tri_win',       name:'铁人三项',   desc:'三个难度各通关一次',     rarity:'legend', points:60 },
+  { id:'veteran',       name:'百局老手',   desc:'累计游玩 50 局',         rarity:'legend', points:60 },
+  { id:'all_ach',       name:'全成就',     desc:'解锁其他所有成就',       rarity:'legend', points:60 },
+];
+
+const RARITY_NAMES = { common:'普通', rare:'稀有', epic:'史诗', legend:'传说' };
+const RARITY_ORDER = ['common','rare','epic','legend'];
+
+/* ================= 存档 ================= */
+let SAVE = null;
+
+function defaultSave(){
+  return {
+    version: 3,
+    points: 0,
+    totalEarned: 0,
+    achievements: [],
+    dims: { stealth:0, trust:0, wisdom:0, agility:0, skill:0 },
+    inventory: { mutePack:[], boardPack:[], earplug:[], luckyPen:[], privacyFilm:[], powerBank:[] },
+    equipped: [],
+    helperUnlocked: [],
+    helperEquipped: null,
+    stats: {
+      gamesPlayed: 0, bestPhoneTime: 0, highestCombo: 0, sRanks: 0,
+      winsByDiff: { easy:0, normal:0, hard:0 },
+    },
+  };
+}
+
+function loadSave(){
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return defaultSave();
+    const data = JSON.parse(raw);
+    const base = defaultSave();
+    return Object.assign(base, data, {
+      dims: Object.assign(base.dims, data.dims || {}),
+      inventory: Object.assign(base.inventory, data.inventory || {}),
+      stats: Object.assign(base.stats, data.stats || {}, {
+        winsByDiff: Object.assign({ easy:0, normal:0, hard:0 }, (data.stats && data.stats.winsByDiff) || {}),
+      }),
+    });
+  } catch (e) { return defaultSave(); }
+}
+
+function saveGame(){
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch(e){}
+}
+
+/* ================= 全局状态 ================= */
+let state = null, teacher = null, lastFrame = 0, videoIndex = 0, toastTimer = null;
+let replyTimer = null, replyHold = false;
+let transitionTimer = null;
+
+/* ================= 工具 ================= */
+const $ = id => document.getElementById(id);
+const rand = (a,b) => a + Math.random()*(b-a);
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+function fmtTime(s){ s = Math.max(0,s); return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'); }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function showToast(msg, type){
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'show ' + (type||'');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ t.className=''; }, 1400);
+}
+function roundRect(ctx,x,y,w,h,r){
+  if (ctx.roundRect){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); return; }
+  ctx.beginPath(); ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines){
+  const chars = String(text || '').split('');
+  let line = '', lines = [];
+  for (let i = 0; i < chars.length; i++){
+    const test = line + chars[i];
+    if (ctx.measureText(test).width > maxWidth && line){
+      lines.push(line);
+      line = chars[i];
+      if (lines.length >= maxLines - 1){
+        line += chars.slice(i+1).join('');
+        break;
+      }
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  lines = lines.slice(0, maxLines);
+  lines.forEach((l, idx) => {
+    let out = l;
+    if (idx === maxLines - 1 && ctx.measureText(out).width > maxWidth){
+      while (out.length > 1 && ctx.measureText(out + '…').width > maxWidth) out = out.slice(0, -1);
+      out += '…';
+    }
+    ctx.fillText(out, x, y + idx * lineHeight);
+  });
+}
+
+/* ================= 属性公式 ================= */
+function getSuspicionMax(){ return 100 + 15 * SAVE.dims.trust; }
+function getAnswerProb(){ return 0.55 + 0.09 * SAVE.dims.wisdom; }
+
+/* ================= 积分渲染 ================= */
+function renderPoints(){
+  document.querySelectorAll('[data-points]').forEach(el => el.textContent = SAVE.points);
+}
+function renderHomeBadges(){
+  const bagTotal = Object.values(SAVE.inventory).reduce((s,a) => s + a.length, 0);
+  $('bagCnt').textContent = bagTotal > 0 ? bagTotal : '';
+  $('helperCnt').textContent = SAVE.helperUnlocked.length > 0 ? SAVE.helperUnlocked.length : '';
+  $('achCnt').textContent = SAVE.achievements.length > 0 ? SAVE.achievements.length : '';
+}
+
+/* ================= 商店 ================= */
+let shopTab = 'dims';
+
+function renderShop(){
+  const body = $('shopBody');
+  if (shopTab === 'dims'){
+    body.innerHTML = Object.entries(DIMS).map(([key, d]) => {
+      const lv = SAVE.dims[key];
+      const maxed = lv >= d.max;
+      const cost = maxed ? 0 : d.costs[lv];
+      const canAfford = SAVE.points >= cost;
+      return `
+        <div class="dim-card">
+          <span class="dim-icon">${d.icon}</span>
+          <div class="dim-info">
+            <div class="dim-name">${d.name} <span style="color:#7aa2f7">Lv.${lv}</span></div>
+            <div class="dim-desc">${d.desc}</div>
+          </div>
+          <button class="dim-btn" data-dim="${key}" ${maxed || !canAfford ? 'disabled' : ''}>
+            ${maxed ? 'MAX' : `升级 ${cost}分`}
+          </button>
+        </div>
+      `;
+    }).join('');
+  } else {
+    body.innerHTML = Object.entries(ITEMS).map(([key, it]) => {
+      const canAfford = SAVE.points >= it.price;
+      const owned = (SAVE.inventory[key] || []).length;
+      return `
+        <div class="item-card">
+          <span class="item-icon">${it.icon}</span>
+          <div class="item-info">
+            <div class="item-name">${it.name} <span style="color:#8a8fa8;font-size:11px">耐久${it.dur}</span></div>
+            <div class="item-desc">${it.desc}</div>
+            ${owned > 0 ? `<div class="item-durs">已拥有 ${owned} 个</div>` : ''}
+          </div>
+          <button class="item-btn" data-buy="${key}" ${!canAfford ? 'disabled' : ''}>${it.price}分</button>
+        </div>
+      `;
+    }).join('');
+  }
+  renderPoints();
+}
+
+function buyItem(type){
+  const it = ITEMS[type];
+  if (SAVE.points < it.price){ showToast('积分不足', 'warn'); return; }
+  SAVE.points -= it.price;
+  if (!SAVE.inventory[type]) SAVE.inventory[type] = [];
+  SAVE.inventory[type].push({ dur: it.dur });
+  saveGame(); renderShop(); renderHomeBadges();
+  showToast(`购买 ${it.name} 成功`, 'good');
+}
+
+function upgradeDim(key){
+  const d = DIMS[key];
+  const lv = SAVE.dims[key];
+  if (lv >= d.max) return;
+  const cost = d.costs[lv];
+  if (SAVE.points < cost){ showToast('积分不足', 'warn'); return; }
+  SAVE.points -= cost;
+  SAVE.dims[key]++;
+  saveGame(); renderShop(); renderHomeBadges();
+  showToast(`${d.name} 升到 Lv.${SAVE.dims[key]}`, 'good');
+}
+
+/* ================= 书包 ================= */
+function renderBag(){
+  $('bagStatus').textContent = `${SAVE.equipped.length} / ${CFG.MAX_EQUIP}`;
+  const eqHtml = SAVE.equipped.length === 0
+    ? '<div style="font-size:12px;color:#5a5f75;padding:10px;text-align:center">未装备任何道具</div>'
+    : SAVE.equipped.map(type => {
+        const it = ITEMS[type];
+        const inv = SAVE.inventory[type] || [];
+        const durs = inv.map(x => x.dur).join(' / ');
+        return `
+          <div class="item-card equipped">
+            <span class="item-icon">${it.icon}</span>
+            <div class="item-info">
+              <div class="item-name">${it.name}</div>
+              <div class="item-desc">${it.desc}</div>
+              <div class="item-durs">耐久：${durs || '0'}</div>
+            </div>
+            <button class="item-btn danger" data-unequip="${type}">卸下</button>
+          </div>
+        `;
+      }).join('');
+  $('bagEquipped').innerHTML = eqHtml;
+
+  const invHtml = Object.entries(ITEMS).map(([type, it]) => {
+    const inv = SAVE.inventory[type] || [];
+    if (inv.length === 0) return '';
+    const equipped = SAVE.equipped.includes(type);
+    const durs = inv.map(x => x.dur).join(' / ');
+    return `
+      <div class="item-card ${equipped ? 'equipped' : ''}">
+        <span class="item-icon">${it.icon}</span>
+        <div class="item-info">
+          <div class="item-name">${it.name} ×${inv.length}</div>
+          <div class="item-desc">${it.desc}</div>
+          <div class="item-durs">耐久：${durs}</div>
+        </div>
+        ${equipped
+          ? `<button class="item-btn danger" data-unequip="${type}">卸下</button>`
+          : `<button class="item-btn" data-equip="${type}" ${SAVE.equipped.length >= CFG.MAX_EQUIP ? 'disabled' : ''}>装备</button>`}
+      </div>
+    `;
+  }).filter(Boolean).join('');
+  $('bagInventory').innerHTML = invHtml || '<div style="font-size:12px;color:#5a5f75;padding:10px;text-align:center">背包空空如也，去商店买点东西吧</div>';
+  renderPoints();
+}
+
+function equipItem(type){
+  if (SAVE.equipped.includes(type)) return;
+  if (SAVE.equipped.length >= CFG.MAX_EQUIP){ showToast('装备槽已满（最多 4 件）', 'warn'); return; }
+  if (!SAVE.inventory[type] || SAVE.inventory[type].length === 0){ showToast('没有库存', 'warn'); return; }
+  SAVE.equipped.push(type);
+  saveGame(); renderBag(); renderHomeBadges();
+  showToast(`装备 ${ITEMS[type].name}`, 'good');
+}
+function unequipItem(type){
+  const i = SAVE.equipped.indexOf(type);
+  if (i >= 0){ SAVE.equipped.splice(i,1); saveGame(); renderBag(); renderHomeBadges(); }
+}
+
+/* ================= 人情世故 ================= */
+function renderHelper(){
+  $('helperList').innerHTML = Object.entries(HELPERS).map(([key, h]) => {
+    const unlocked = SAVE.helperUnlocked.includes(key);
+    const equipped = SAVE.helperEquipped === key;
+    let btn;
+    if (!unlocked){
+      btn = `<button class="helper-btn unlock" data-unlock="${key}" ${SAVE.points < h.unlock ? 'disabled' : ''}>解锁 ${h.unlock}分</button>`;
+    } else if (equipped){
+      btn = `<button class="helper-btn active" data-unequip-helper="${key}">已启用</button>`;
+    } else {
+      btn = `<button class="helper-btn" data-equip-helper="${key}">启用</button>`;
+    }
+    return `
+      <div class="helper-card ${equipped ? 'equipped' : ''} ${!unlocked ? 'locked' : ''}">
+        <span class="helper-icon">${h.icon}</span>
+        <div class="helper-info">
+          <div class="helper-name">${h.name}</div>
+          <div class="helper-desc">${h.desc}</div>
+          <div class="helper-price">${unlocked ? `每次触发 -${h.use}分` : `解锁 ${h.unlock}分 · 触发 -${h.use}分`}</div>
+        </div>
+        ${btn}
+      </div>
+    `;
+  }).join('');
+  renderPoints();
+}
+function unlockHelper(key){
+  const h = HELPERS[key];
+  if (SAVE.helperUnlocked.includes(key)) return;
+  if (SAVE.points < h.unlock){ showToast('积分不足', 'warn'); return; }
+  SAVE.points -= h.unlock;
+  SAVE.helperUnlocked.push(key);
+  saveGame(); renderHelper(); renderHomeBadges();
+  showToast(`解锁 ${h.name}`, 'good');
+}
+function equipHelper(key){
+  if (!SAVE.helperUnlocked.includes(key)) return;
+  if (SAVE.helperEquipped === key) return;
+  SAVE.helperEquipped = key;
+  saveGame(); renderHelper(); renderHomeBadges();
+  showToast(`启用 ${HELPERS[key].name}`, 'good');
+}
+function unequipHelper(key){
+  if (SAVE.helperEquipped === key){
+    SAVE.helperEquipped = null;
+    saveGame(); renderHelper(); renderHomeBadges();
+  }
+}
+
+/* ================= 成就 ================= */
+function renderAch(){
+  const total = ACHIEVEMENTS.length;
+  const got = SAVE.achievements.length;
+  let html = `<div class="ach-header">已解锁 <b>${got} / ${total}</b> · 累计获得积分 <b>${SAVE.totalEarned}</b></div>`;
+  RARITY_ORDER.forEach(rarity => {
+    const list = ACHIEVEMENTS.filter(a => a.rarity === rarity);
+    const unlockedCount = list.filter(a => SAVE.achievements.includes(a.id)).length;
+    html += `<div class="ach-group">
+      <div class="ach-group-title ${rarity}"><span>${RARITY_NAMES[rarity]} · ${list[0].points}分</span><span>${unlockedCount} / ${list.length}</span></div>
+      ${list.map(a => {
+        const isUnlocked = SAVE.achievements.includes(a.id);
+        const icons = { common:'⭐', rare:'💎', epic:'🔮', legend:'👑' };
+        return `
+          <div class="ach-card ${isUnlocked ? 'unlocked ' + rarity : 'locked'}">
+            <span class="ach-icon">${isUnlocked ? icons[rarity] : '🔒'}</span>
+            <div class="ach-info">
+              <div class="ach-name">${a.name}</div>
+              <div class="ach-desc">${isUnlocked ? a.desc : '???'}</div>
+            </div>
+            <span class="ach-pts">+${a.points}</span>
+          </div>
+        `;
+      }).join('')}
+    </div>`;
+  });
+  $('achBody').innerHTML = html;
+}
+
+/* ================= 游戏初始化 ================= */
+function reset(){
+  D = Object.assign({}, DIFFICULTIES[currentDiffKey]);
+  state = {
+    phase:'ready', elapsed:0, phoneTime:0, score:0,
+    suspicion:0, exposure:0, disguise:0,
+    combo:0, comboTimer:0, app:'video',
+    lookingUp:false, hiddenPhone:false,
+    items:{ mute: 2 + SAVE.dims.skill, board: 2 + SAVE.dims.skill },
+    muteTimer:0, boardTimer:0,
+    event:null, nextEventTime: rand(D.eventInterval[0], D.eventInterval[1]),
+    gameHits:0,
+    activeItems:{},
+    classLeaderUses:0,
+    luckyPenUsed:false,
+    helperUsed:false,
+    lastGazeTime: 0,
+    resultWin: null, reason:'', rating:'C', earnedThisRun:0,
+    runStats: {
+      videoSwipes:0, gameHits:0, chatMessages:0, activeOps:0,
+      lookups:0, hides:0, muteUses:0, boardUses:0,
+      maxCombo:0, maxDisguise:0, maxExposureRatio:0,
+      questionCorrect:0, questionWrong:0,
+      consecutiveCorrect:0, maxConsecutiveCorrect:0,
+      exposed:false, itemsUsed:new Set(),
+      quickHide:false, nearMiss:false,
+      usedApp: { video:false, game:false, chat:false },
+    },
+  };
+  teacher = { type:'lecture', timer:5, watching:false, preWarn:false, gazeTimer:2, distance:100, calledPlayer:false, callTimer:0 };
+  videoIndex = 0;
+
+  SAVE.equipped.forEach(type => {
+    const inv = SAVE.inventory[type];
+    if (inv && inv.length > 0 && inv[0].dur > 0) state.activeItems[type] = true;
+  });
+  if (state.activeItems.mutePack) state.items.mute += 2;
+  if (state.activeItems.boardPack) state.items.board += 2;
+  if (state.activeItems.powerBank) D.duration += 15;
+  if (SAVE.helperEquipped === 'classLeader') state.classLeaderUses = 2;
+
+  $('suspicionFill').style.width = '0%';
+  $('exposeFill').style.width = '0%';
+  $('disguiseFill').style.width = '0%';
+  $('suspicionVal').textContent = '0%';
+  $('exposeVal').textContent = '0%';
+  $('disguiseVal').textContent = '0%';
+  $('suspicionVal').classList.remove('warn');
+  $('phoneTime').textContent = '0.0';
+  $('score').textContent = '0';
+  $('comboTag').textContent = '连击 ×0';
+  $('comboTag').classList.remove('on');
+  $('stage').className = '';
+  $('phone').className = '';
+  $('classroom').classList.remove('show');
+  $('btnHide').classList.remove('on');
+  $('btnLookUp').classList.remove('active');
+  $('muteCnt').textContent = state.items.mute;
+  $('boardCnt').textContent = state.items.board;
+  $('btnMute').disabled = state.items.mute <= 0;
+  $('btnBoard').disabled = state.items.board <= 0;
+  $('teacherStatus').textContent = '讲课';
+  $('timeLeft').textContent = fmtTime(D.duration);
+  $('soundCue').innerHTML = '';
+  $('patrolDist').classList.remove('on');
+  $('gameHits').textContent = '0';
+  $('videoLike').textContent = '🤍';
+  $('gazeLayer').classList.remove('on','watching','warn');
+  replyHold = false;
+  cancelReply();
+}
+
+/* ================= 老师 AI ================= */
+function nextTeacherState(cur){ return pick(D.pools[cur] || ['lecture']); }
+function switchTeacherState(){
+  const next = nextTeacherState(teacher.type);
+  teacher.type = next;
+  const ts = TEACHER_STATES[next];
+  teacher.timer = rand(ts.min, ts.max);
+  teacher.watching = ts.watching;
+  teacher.preWarn = false;
+  teacher.distance = 100;
+  teacher.calledPlayer = false;
+  teacher.gazeTimer = teacher.watching ? rand(1.8,3) : rand(2,4);
+  if (teacher.watching) state.lastGazeTime = performance.now();
+  if (next === 'question'){
+    teacher.calledPlayer = Math.random() < D.callProb;
+    teacher.callTimer = CFG.callTimeout;
+    if (teacher.calledPlayer) showToast('⚠️ 老师要点名了！快抬头！','warn');
+  }
+  updateTeacherVisual();
+}
+function updateTeacherVisual(){
+  const el = $('teacher'), t = teacher.type;
+  if (t === 'board'){ el.style.left='28%'; el.style.top='20%'; el.style.transform='translate(-50%,0) scale(.85)'; }
+  else if (t === 'patrol'){ el.style.left='50%'; el.style.top='56%'; el.style.transform='translate(-50%,0) scale(1.7)'; }
+  else { el.style.left='50%'; el.style.top='34%'; el.style.transform='translate(-50%,0) scale(1)'; }
+  el.classList.toggle('gaze', teacher.watching);
+}
+
+/* ================= 主循环 ================= */
+function loop(now){
+  const dt = Math.min((now - lastFrame)/1000, 0.1);
+  lastFrame = now;
+  if (state && state.phase === 'playing') update(dt);
+  requestAnimationFrame(loop);
+}
+function update(dt){
+  state.elapsed += dt;
+  if (state.elapsed >= D.duration){ endGame(true); return; }
+  updateTeacher(dt);
+  updateEvents(dt);
+  updatePlayer(dt);
+  render();
+}
+
+function updateTeacher(dt){
+  const ts = TEACHER_STATES[teacher.type];
+  if (teacher.type === 'lecture'){
+    teacher.gazeTimer -= dt;
+    if (teacher.gazeTimer <= CFG.warnWindow && teacher.gazeTimer > 0 && !teacher.watching && !teacher.preWarn) teacher.preWarn = true;
+    if (teacher.gazeTimer <= 0){
+      teacher.watching = !teacher.watching;
+      teacher.preWarn = false;
+      teacher.gazeTimer = teacher.watching ? rand(1.8,3) : rand(2,4);
+      $('teacher').classList.toggle('gaze', teacher.watching);
+      if (teacher.watching) state.lastGazeTime = performance.now();
+    }
+  } else {
+    teacher.watching = ts.watching;
+  }
+
+  if (teacher.type === 'patrol'){
+    teacher.distance = Math.max(0, teacher.distance - dt * D.patrolSpeed);
+    $('patrolDist').classList.add('on');
+    $('patrolDistNum').textContent = Math.floor(teacher.distance);
+  } else {
+    $('patrolDist').classList.remove('on');
+  }
+
+  if (teacher.type === 'question' && teacher.calledPlayer){
+    teacher.callTimer -= dt;
+    if (teacher.callTimer <= 0){
+      teacher.calledPlayer = false;
+      if (state.lookingUp){ /* doLookUp 已处理 */ }
+      else if (state.classLeaderUses > 0 && SAVE.helperEquipped === 'classLeader'){
+        if (SAVE.points >= HELPERS.classLeader.use){
+          SAVE.points -= HELPERS.classLeader.use;
+          state.classLeaderUses--;
+          saveGame();
+          const ok = Math.random() < getAnswerProb();
+          if (ok){
+            state.disguise = Math.min(100, state.disguise + 15);
+            state.suspicion = Math.max(0, state.suspicion - 15);
+            state.runStats.questionCorrect++;
+            state.runStats.consecutiveCorrect++;
+            if (state.runStats.consecutiveCorrect > state.runStats.maxConsecutiveCorrect) state.runStats.maxConsecutiveCorrect = state.runStats.consecutiveCorrect;
+            showToast(`🎓 班长帮你答对了 (-${HELPERS.classLeader.use}分)`, 'good');
+          } else {
+            state.suspicion += 10;
+            state.disguise = Math.max(0, state.disguise - 20);
+            state.runStats.questionWrong++;
+            state.runStats.consecutiveCorrect = 0;
+            showToast(`🎓 班长答错了 (-${HELPERS.classLeader.use}分)`, 'danger');
+          }
+        } else {
+          if (state.hiddenPhone){ state.suspicion += 20; showToast('藏了手机但没抬头，老师有点怀疑','warn'); }
+          else { endGame(false, '被老师点名时还在玩手机'); return; }
+        }
+      }
+      else if (state.hiddenPhone){ state.suspicion += 20; showToast('藏了手机但没抬头，老师有点怀疑','warn'); }
+      else { endGame(false, '被老师点名时还在玩手机'); return; }
+    }
+  }
+
+  teacher.timer -= dt;
+  if (teacher.timer <= 0) switchTeacherState();
+}
+
+/* ================= 随机事件 ================= */
+function updateEvents(dt){
+  if (state.muteTimer > 0) state.muteTimer -= dt;
+  if (state.boardTimer > 0) state.boardTimer -= dt;
+  state.nextEventTime -= dt;
+  if (state.nextEventTime <= 0 && !state.event){
+    triggerRandomEvent();
+    state.nextEventTime = rand(D.eventInterval[0], D.eventInterval[1]);
+  }
+  if (state.event){
+    state.event.timer -= dt;
+    if (state.event.type === 'vibrate'){
+      if (state.muteTimer > 0 || state.activeItems.earplug){ state.event = null; return; }
+      if (state.event.timer <= 0){ state.suspicion += 16; state.event = null; showToast('没静音，震动被听到了！怀疑+16','danger'); }
+    } else if (state.event.type === 'call'){
+      if (state.activeItems.earplug){ state.event = null; return; }
+      if (state.muteTimer > 0 && state.hiddenPhone){ state.event = null; return; }
+      if (state.event.timer <= 0){ endGame(false, '手机铃声响了，全班都听到了'); return; }
+    } else if (state.event.type === 'window'){
+      if (state.hiddenPhone){ state.event = null; return; }
+      if (state.event.timer <= 0){ endGame(false, '班主任从窗边看到你在玩手机'); return; }
+    }
+  }
+}
+function triggerRandomEvent(){
+  const r = Math.random();
+  if (r < 0.4){ state.event = { type:'vibrate', timer:2.5 }; showToast('📳 手机震动了！按 M 静音','warn'); }
+  else if (r < 0.7){ state.event = { type:'call', timer:2.0 }; showToast('📞 来电话了！静音 + 藏手机！','danger'); }
+  else { state.event = { type:'window', timer:2.0 }; showToast('👀 班主任出现在窗边！快藏手机！','danger'); }
+}
+
+/* ================= 玩家逻辑 ================= */
+function updatePlayer(dt){
+  const app = APPS[state.app];
+  const onPhone = !state.lookingUp;
+  const ts = TEACHER_STATES[teacher.type];
+  const suspMax = getSuspicionMax();
+
+  if (onPhone){
+    state.phoneTime += dt;
+    state.comboTimer += dt;
+    if (state.comboTimer >= 5){
+      state.comboTimer = 0; state.combo++;
+      if (state.combo > state.runStats.maxCombo) state.runStats.maxCombo = state.combo;
+    }
+    const agMul = 1 + 0.08 * SAVE.dims.agility;
+    const gainMul = (state.hiddenPhone ? 0.5 : 1) * (1 + state.combo * 0.1) * agMul;
+    state.score += dt * app.gain * gainMul * 10;
+
+    const stealthMul = 1 - 0.05 * SAVE.dims.stealth;
+    let risk = ts.risk * app.risk;
+    if (teacher.watching) risk *= 3;
+    if (state.hiddenPhone) risk *= 0.5;
+    risk *= (1 - state.disguise / 200);
+    if (state.boardTimer > 0) risk *= 0.4;
+    if (teacher.type === 'patrol') risk *= 1 + (100 - teacher.distance) / 100;
+    risk *= stealthMul;
+    state.suspicion += risk * dt;
+
+    if (teacher.watching && !state.hiddenPhone && state.boardTimer <= 0){
+      const expoRate = state.activeItems.privacyFilm ? 0.6 : 1;
+      state.exposure += dt * expoRate;
+      if (state.exposure > 0) state.runStats.exposed = true;
+      const ratio = state.exposure / D.catchTime;
+      if (ratio > state.runStats.maxExposureRatio) state.runStats.maxExposureRatio = ratio;
+      if (ratio >= 0.9) state.runStats.nearMiss = true;
+
+      if (state.exposure >= D.catchTime){
+        if (SAVE.helperEquipped === 'deskmate' && !state.helperUsed){
+          if (SAVE.points >= HELPERS.deskmate.use){
+            SAVE.points -= HELPERS.deskmate.use;
+            state.helperUsed = true;
+            state.exposure = 0;
+            state.suspicion = Math.max(0, state.suspicion - 10);
+            saveGame();
+            showToast(`🙋 同桌替你挡了一下！(-${HELPERS.deskmate.use}分)`, 'good');
+            return;
+          }
+        }
+        endGame(false, '老师当场发现了你在玩手机');
+        return;
+      }
+    } else {
+      state.exposure = Math.max(0, state.exposure - dt * 2.5);
+    }
+  } else {
+    state.suspicion = Math.max(0, state.suspicion - 15 * dt);
+    state.exposure = Math.max(0, state.exposure - dt * 3);
+    state.disguise = Math.min(100, state.disguise + 4 * dt);
+    state.combo = 0;
+    state.comboTimer = 0;
+  }
+
+  if (state.disguise > state.runStats.maxDisguise) state.runStats.maxDisguise = state.disguise;
+
+  state.suspicion = clamp(state.suspicion, 0, suspMax);
+  state.exposure = clamp(state.exposure, 0, D.catchTime);
+  state.disguise = clamp(state.disguise, 0, 100);
+
+  if (state.suspicion >= suspMax){
+    if (state.activeItems.luckyPen && !state.luckyPenUsed){
+      state.luckyPenUsed = true;
+      state.suspicion = suspMax * 0.6;
+      showToast('🖊️ 幸运笔救了场！怀疑降到 60%', 'good');
+      return;
+    }
+    endGame(false, '老师的怀疑度爆表了');
+    return;
+  }
+}
+
+/* ================= 渲染 ================= */
+function render(){
+  $('timeLeft').textContent = fmtTime(D.duration - state.elapsed);
+  const suspMax = getSuspicionMax();
+  const suspPct = Math.floor(state.suspicion / suspMax * 100);
+  $('suspicionFill').style.width = suspPct + '%';
+  $('suspicionVal').textContent = suspPct + '%';
+  $('suspicionVal').classList.toggle('warn', suspPct >= 60);
+
+  const expoPct = Math.floor(state.exposure / D.catchTime * 100);
+  $('exposeFill').style.width = expoPct + '%';
+  $('exposeVal').textContent = expoPct + '%';
+
+  const disgPct = Math.floor(state.disguise);
+  $('disguiseFill').style.width = disgPct + '%';
+  $('disguiseVal').textContent = disgPct + '%';
+
+  $('phoneTime').textContent = state.phoneTime.toFixed(1);
+  $('score').textContent = Math.floor(state.score);
+  const ct = $('comboTag');
+  ct.textContent = '连击 ×' + state.combo;
+  ct.classList.toggle('on', state.combo > 0);
+
+  const ts = TEACHER_STATES[teacher.type];
+  const tag = $('teacherStatus');
+  tag.textContent = ts.name;
+  tag.style.background = ts.color + '22';
+  tag.style.color = ts.color;
+
+  const st = $('stage');
+  st.classList.toggle('danger', state.exposure > 0.15);
+  st.classList.toggle('warn', teacher.preWarn && !teacher.watching);
+  st.classList.toggle('window', state.event && state.event.type === 'window');
+
+  $('phone').classList.toggle('lookup', state.lookingUp);
+  $('phone').classList.toggle('hidden-phone', state.hiddenPhone);
+  $('phone').classList.toggle('vibrate', state.event && state.event.type === 'vibrate' && state.muteTimer <= 0 && !state.activeItems.earplug);
+  $('classroom').classList.toggle('show', state.lookingUp);
+  $('btnHide').classList.toggle('on', state.hiddenPhone);
+  $('btnLookUp').classList.toggle('active', state.lookingUp);
+  $('muteCnt').textContent = state.items.mute;
+  $('boardCnt').textContent = state.items.board;
+  $('btnMute').disabled = state.items.mute <= 0 || state.muteTimer > 0;
+  $('btnBoard').disabled = state.items.board <= 0 || state.boardTimer > 0;
+
+  renderSoundCues();
+  updateGaze();
+}
+
+function renderSoundCues(){
+  const cues = [];
+  if (state.event && state.event.type === 'vibrate' && state.muteTimer <= 0 && !state.activeItems.earplug) cues.push({ icon:'📳', text:'手机震动' });
+  if (state.event && state.event.type === 'call' && !state.activeItems.earplug) cues.push({ icon:'📞', text:'来电中' });
+  if (state.event && state.event.type === 'window') cues.push({ icon:'👀', text:'班主任在窗边' });
+  if (teacher.type === 'board') cues.push({ icon:'✏️', text:'粉笔声' });
+  if (teacher.type === 'patrol') cues.push({ icon:'👣', text:'脚步声' });
+  if (teacher.watching && teacher.type !== 'board') cues.push({ icon:'👁️', text:'老师注视' });
+  if (teacher.preWarn) cues.push({ icon:'⚠️', text:'老师要转头了' });
+  $('soundCue').innerHTML = cues.map(c => `<div class="cue">${c.icon} ${c.text}</div>`).join('');
+}
+
+function updateGaze(){
+  const layer = $('gazeLayer');
+  if (!state.lookingUp || (!teacher.watching && !teacher.preWarn)){
+    layer.classList.remove('on','watching','warn');
+    return;
+  }
+  const cr = $('classroom').getBoundingClientRect();
+  const tr = $('teacher').getBoundingClientRect();
+  if (!cr.width || !tr.width){ layer.classList.remove('on'); return; }
+  const ex = tr.left + tr.width/2 - cr.left;
+  const ey = tr.top + tr.height*0.12 - cr.top;
+  const px = cr.width/2;
+  const py = cr.height + 40;
+  const spread = Math.max(70, cr.width*0.20);
+  layer.setAttribute('viewBox', `0 0 ${cr.width} ${cr.height}`);
+  $('gazeBeam').setAttribute('points', `${ex},${ey} ${px-spread},${py} ${px+spread},${py}`);
+  $('gazeDot').setAttribute('cx', px);
+  $('gazeDot').setAttribute('cy', cr.height*0.82);
+  $('gazeDot').setAttribute('r', 26);
+  layer.classList.add('on');
+  layer.classList.toggle('watching', teacher.watching);
+  layer.classList.toggle('warn', !teacher.watching && teacher.preWarn);
+}
+
+/* ================= 抬头 ================= */
+function doLookUp(){
+  state.lookingUp = true;
+  state.runStats.lookups++;
+  if (teacher.type === 'question' && teacher.calledPlayer){
+    teacher.calledPlayer = false;
+    const ok = Math.random() < getAnswerProb();
+    if (ok){
+      state.disguise = Math.min(100, state.disguise + 15);
+      state.suspicion = Math.max(0, state.suspicion - 15);
+      state.runStats.questionCorrect++;
+      state.runStats.consecutiveCorrect++;
+      if (state.runStats.consecutiveCorrect > state.runStats.maxConsecutiveCorrect) state.runStats.maxConsecutiveCorrect = state.runStats.consecutiveCorrect;
+      showToast('✅ 回答正确！伪装+15', 'good');
+    } else {
+      state.suspicion += 10;
+      state.disguise = Math.max(0, state.disguise - 20);
+      state.runStats.questionWrong++;
+      state.runStats.consecutiveCorrect = 0;
+      showToast('❌ 答错了… 怀疑+10 伪装-20', 'danger');
+    }
+  }
+}
+
+/* ================= 成就解锁 ================= */
+function unlockAchievement(id, list){
+  if (SAVE.achievements.includes(id)) return false;
+  const ach = ACHIEVEMENTS.find(a => a.id === id);
+  if (!ach) return false;
+  SAVE.achievements.push(id);
+  SAVE.points += ach.points;
+  SAVE.totalEarned += ach.points;
+  list.push(ach);
+  return true;
+}
+
+function checkEndAchievements(win, score, rating){
+  const unlocks = [];
+  const s = state.runStats;
+  const u = id => unlockAchievement(id, unlocks);
+
+  if (SAVE.stats.gamesPlayed === 1) u('first_play');
+  if (s.videoSwipes >= 3) u('video_novice');
+  if (s.gameHits >= 3) u('game_novice');
+  if (s.chatMessages >= 1) u('chat_novice');
+  if (s.lookups >= 1) u('first_lookup');
+  if (s.hides >= 3) u('hide_master');
+  if (s.activeOps >= 10) u('speed_hand');
+  if (s.muteUses >= 1) u('mute_first');
+  if (s.boardUses >= 1) u('board_first');
+  if (win) u('first_win');
+  if (s.maxCombo >= 2) u('combo2');
+  if (score >= 50) u('score50');
+
+  if (win && state.suspicion <= 10) u('no_suspicion');
+  if (s.quickHide) u('quick_hide');
+  if (s.nearMiss) u('near_miss');
+  if (s.maxCombo >= 3) u('combo3');
+  if (s.usedApp.video && s.usedApp.game && s.usedApp.chat) u('all_apps');
+  if (score >= 100) u('score100');
+  if (s.questionCorrect >= 1) u('answer_ok');
+  if (s.videoSwipes >= 15) u('video_pro');
+  if (s.gameHits >= 15) u('game_pro');
+  if (s.chatMessages >= 5) u('chat_pro');
+  if (s.muteUses >= 2) u('mute_pro');
+  if (s.boardUses >= 2) u('board_pro');
+
+  if (s.maxDisguise >= 100) u('actor');
+  if (s.maxCombo >= 5) u('combo5');
+  if (rating === 'S') u('s_rank');
+  if (win && currentDiffKey === 'hard') u('hard_win');
+  if (score >= 200) u('score200');
+  if (win && currentDiffKey === 'normal' && state.suspicion === 0) u('no_susp_normal');
+  if (s.videoSwipes >= 20 && s.gameHits >= 20 && s.chatMessages >= 20) u('all_pro');
+  if (s.maxConsecutiveCorrect >= 3) u('answer_3');
+  if (!s.exposed) u('no_expose');
+  if (s.itemsUsed.size >= 3) u('item_master');
+
+  if (win && currentDiffKey === 'hard' && rating === 'S') u('hard_s');
+  if (win && currentDiffKey === 'hard' && state.suspicion === 0) u('perfect');
+  if (state.phoneTime / D.duration >= 0.7) u('extreme');
+  if (SAVE.stats.winsByDiff.easy >= 1 && SAVE.stats.winsByDiff.normal >= 1 && SAVE.stats.winsByDiff.hard >= 1) u('tri_win');
+  if (SAVE.stats.gamesPlayed >= 50) u('veteran');
+
+  if (SAVE.achievements.length >= ACHIEVEMENTS.length - 1 && !SAVE.achievements.includes('all_ach')) u('all_ach');
+  return unlocks;
+}
+
+/* ================= 结束（带过渡占位） ================= */
+function endGame(win, reason){
+  if (!state || state.phase === 'over' || state.phase === 'ending') return;
+  state.phase = 'ending';
+  cancelReply();
+  clearTimeout(transitionTimer);
+
+  const score = Math.floor(state.score);
+  const ratio = state.phoneTime / D.duration;
+  let rating = 'C';
+  if (ratio >= 0.6 && state.disguise >= 40) rating = 'S';
+  else if (ratio >= 0.4) rating = 'A';
+  else if (ratio >= 0.2) rating = 'B';
+
+  state.resultWin = win;
+  state.reason = win ? '成功混过这节课' : (reason || '手机被老师没收了');
+  state.rating = rating;
+
+  let preserveTypes = [];
+  if (!win && SAVE.helperEquipped === 'homeroom'){
+    if (SAVE.points >= HELPERS.homeroom.use){
+      SAVE.points -= HELPERS.homeroom.use;
+      preserveTypes = ['powerBank', 'privacyFilm', 'luckyPen'];
+    }
+  }
+
+  Object.keys(state.activeItems).forEach(type => {
+    if (preserveTypes.includes(type)) return;
+    const inv = SAVE.inventory[type];
+    if (!inv || inv.length === 0) return;
+    inv[0].dur--;
+    if (inv[0].dur <= 0) inv.shift();
+  });
+  SAVE.equipped = SAVE.equipped.filter(type => {
+    const inv = SAVE.inventory[type];
+    return inv && inv.length > 0;
+  });
+
+  SAVE.stats.gamesPlayed++;
+  if (state.phoneTime > SAVE.stats.bestPhoneTime) SAVE.stats.bestPhoneTime = state.phoneTime;
+  if (state.runStats.maxCombo > SAVE.stats.highestCombo) SAVE.stats.highestCombo = state.runStats.maxCombo;
+  if (rating === 'S') SAVE.stats.sRanks++;
+  if (win) SAVE.stats.winsByDiff[currentDiffKey]++;
+
+  const ratingPoints = { C:3, B:5, A:8, S:15 }[rating];
+  let firstWinBonus = 0;
+  if (win){
+    if (currentDiffKey === 'normal' && SAVE.stats.winsByDiff.normal === 1) firstWinBonus = 10;
+    else if (currentDiffKey === 'hard' && SAVE.stats.winsByDiff.hard === 1) firstWinBonus = 20;
+    else if (currentDiffKey === 'easy' && SAVE.stats.winsByDiff.easy === 1) firstWinBonus = 5;
+  }
+  const unlocks = checkEndAchievements(win, score, rating);
+  const achPoints = unlocks.reduce((s,a) => s + a.points, 0);
+  const totalEarned = ratingPoints + firstWinBonus + achPoints;
+  SAVE.points += totalEarned;
+  SAVE.totalEarned += totalEarned;
+  state.earnedThisRun = totalEarned;
+  saveGame();
+
+  const trans = $('transitionOverlay');
+  const sprite = $('transSprite');
+  sprite.className = 'pixel-sprite ' + (win ? 'win' : 'fail');
+  $('transTag').textContent = '动画预留区域 #animSlot';
+  $('transitionTitle').textContent = win ? '🎉 下课铃响了！' : '被老师发现了！';
+  $('transitionTitle').style.color = win ? '#4ade80' : '#f87171';
+  $('transitionSub').textContent = win ? '你成功撑到了下课...' : (state.reason + '，老师正朝你走来...');
+  trans.classList.remove('hidden');
+
+  const delay = win ? 1000 : 1800;
+  const showFinal = () => {
+    trans.classList.add('hidden');
+    clearTimeout(transitionTimer);
+    finalizeEndGameUI(win, score, rating, unlocks, ratingPoints, firstWinBonus, achPoints, preserveTypes);
+  };
+  transitionTimer = setTimeout(showFinal, delay);
+  trans.onclick = showFinal;
+}
+
+function finalizeEndGameUI(win, score, rating, unlocks, ratingPoints, firstWinBonus, achPoints, preserveTypes){
+  state.phase = 'over';
+  const totalEarned = state.earnedThisRun;
+
+  $('endTitle').textContent = win ? '🎉 下课铃响了！' : '💀 被发现了';
+  $('endReason').textContent = win ? '你成功混过了这节课。' : state.reason + '。';
+  $('endRating').textContent = rating;
+  $('endStats').innerHTML = `
+    <div class="stat"><b>${state.phoneTime.toFixed(1)}s</b><span>偷玩时长</span></div>
+    <div class="stat"><b>${score}</b><span>得分</span></div>
+    <div class="stat"><b>${state.runStats.maxCombo}</b><span>最高连击</span></div>
+    <div class="stat"><b>${Math.floor(state.runStats.maxDisguise)}%</b><span>最高伪装</span></div>
+    <div class="stat"><b>${Math.floor(state.suspicion)}%</b><span>最终怀疑</span></div>
+    <div class="stat"><b>${D.name}</b><span>难度</span></div>
+  `;
+
+  const breakdown = [];
+  breakdown.push(`评级 ${rating} +${ratingPoints}`);
+  if (firstWinBonus > 0) breakdown.push(`首次通关 ${D.name} +${firstWinBonus}`);
+  if (achPoints > 0) breakdown.push(`成就 ×${unlocks.length} +${achPoints}`);
+  const consumed = Object.keys(state.activeItems).filter(t => !preserveTypes.includes(t));
+  if (consumed.length > 0) breakdown.push(`消耗：${consumed.map(t => ITEMS[t].name).join('、')}`);
+  if (preserveTypes.length > 0) breakdown.push(`班主任保住了 ${preserveTypes.length} 件道具`);
+
+  $('endEarned').innerHTML = `本局获得 <b style="font-size:16px">+${totalEarned}</b> 分
+    <div class="break">${breakdown.join(' · ')}</div>`;
+
+  $('endUnlocks').innerHTML = unlocks.length > 0
+    ? unlocks.map(a => `<div class="unlock-row"><span>🏆</span><span>${a.name}</span><span class="pts">+${a.points}</span></div>`).join('')
+    : '';
+
+  $('endScreen').classList.remove('hidden');
+  renderPoints();
+  renderHomeBadges();
+}
+
+/* ================= 分享卡片 ================= */
+function drawShareCard(){
+  const W = 600, H = 880;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+
+  const g = ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'#1a1d2e'); g.addColorStop(.5,'#12131a'); g.addColorStop(1,'#0e0f14');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+
+  ctx.fillStyle = 'rgba(59,130,246,.10)';
+  ctx.beginPath(); ctx.arc(W*0.85, 40, 190, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = 'rgba(247,118,142,.09)';
+  ctx.beginPath(); ctx.arc(W*0.1, H-70, 230, 0, Math.PI*2); ctx.fill();
+
+  // 分享卡也放一个小像素团子
+  if (SPRITE_URL){
+    const img = new Image();
+    // 同步绘制不可行，这里用已缓存画布像素重绘
+    drawSpriteOnCanvas(ctx, W - 86, 34, 56, 56);
+  }
+
+  ctx.fillStyle = '#8a8fa8';
+  ctx.font = '600 22px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('上课偷玩手机模拟器', W/2, 68);
+
+  ctx.fillStyle = D.color + '30';
+  roundRect(ctx, W/2-76, 92, 152, 36, 18); ctx.fill();
+  ctx.fillStyle = D.color;
+  ctx.font = '700 16px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText(D.name, W/2, 116);
+
+  const rating = state.rating || 'C';
+  const win = !!state.resultWin;
+  const ratingColors = { S:'#facc15', A:'#4ade80', B:'#60a5fa', C:'#9ca3af' };
+  const rc = ratingColors[rating] || '#9ca3af';
+  ctx.save();
+  ctx.shadowColor = rc; ctx.shadowBlur = 42;
+  ctx.fillStyle = rc;
+  ctx.font = '900 150px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(rating, W/2, 290);
+  ctx.restore();
+
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = win ? '#4ade80' : '#f87171';
+  ctx.font = '700 26px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText(win ? '🎉 成功存活' : '💀 被老师发现了', W/2, 400);
+
+  ctx.fillStyle = '#9aa0b8';
+  ctx.font = '400 17px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  wrapText(ctx, state.reason || '手机被老师没收了', W/2, 432, W-120, 24, 2);
+
+  ctx.strokeStyle = 'rgba(255,255,255,.08)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(60, 478); ctx.lineTo(W-60, 478); ctx.stroke();
+
+  const stats = [
+    { label:'偷玩时长', value: state.phoneTime.toFixed(1)+'s' },
+    { label:'总得分', value: Math.floor(state.score) },
+    { label:'最高连击', value: state.runStats.maxCombo },
+    { label:'最高伪装', value: Math.floor(state.runStats.maxDisguise)+'%' },
+  ];
+  const startY = 506, cellW = (W-120)/2, cellH = 86;
+  stats.forEach((s,i)=>{
+    const col = i%2, row = Math.floor(i/2);
+    const x = 60 + col*cellW;
+    const y = startY + row*(cellH+14);
+    ctx.fillStyle = 'rgba(255,255,255,.04)';
+    roundRect(ctx, x+8, y, cellW-16, cellH, 14); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.stroke();
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#e8e8ee';
+    ctx.font = '800 32px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(String(s.value), x+26, y+44);
+    ctx.fillStyle = '#8a8fa8';
+    ctx.font = '500 14px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(s.label, x+26, y+70);
+  });
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(255,255,255,.32)';
+  ctx.font = '500 14px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText(`本局获得 ${state.earnedThisRun || 0} 分 · 累计 ${SAVE.totalEarned} 分`, W/2, H-40);
+  return c;
+}
+
+// 在 canvas 上直接画像素团子（用于分享卡，避免异步图片加载）
+function drawSpriteOnCanvas(ctx, dx, dy, dw, dh){
+  const grid = [
+    "......DDDDDD....",
+    ".....DWWWWDD....",
+    "....DWLLLLDDD...",
+    "...DWLLLLLDDD...",
+    "..DDWLLWWWDDD...",
+    "..DWWLLLMDCMMD..",
+    ".DDWLLLMLMLMDMD.",
+    ".DWLLMMMMMMDDMD.",
+    ".DWLMMMMMMMDMMD.",
+    ".DDLLMMMMMDDMMD.",
+    ".DLLLLDDDDMMMMD.",
+    "..DLLMMMMMMDMD..",
+    "...DMMMMLLMDD...",
+    "....DDMMMMDD....",
+    ".....DDDDDD.....",
+    "................"
+  ];
+  const palette = { 'D':'#21464f','C':'#3aa39d','M':'#5fd0c7','L':'#9af0e7','W':'#e4fffb' };
+  const cell = dw / grid[0].length;
+  for (let y=0; y<grid.length; y++){
+    for (let x=0; x<grid[y].length; x++){
+      const ch = grid[y][x];
+      if (palette[ch]){
+        ctx.fillStyle = palette[ch];
+        ctx.fillRect(dx + x*cell, dy + y*cell, Math.ceil(cell), Math.ceil(cell));
+      }
+    }
+  }
+}
+
+function showShareCard(){
+  const c = drawShareCard();
+  const wrap = $('shareCardWrap');
+  wrap.innerHTML = '';
+  c.style.width = '100%';
+  c.style.borderRadius = '16px';
+  c.style.boxShadow = '0 20px 60px rgba(0,0,0,.7)';
+  wrap.appendChild(c);
+  $('shareModal').classList.remove('hidden');
+}
+function downloadShareCard(){
+  const c = drawShareCard();
+  const a = document.createElement('a');
+  a.download = `偷玩手机_${state.rating || 'C'}_${state.phoneTime.toFixed(0)}s.png`;
+  a.href = c.toDataURL('image/png');
+  a.click();
+}
+
+/* ================= 手机内容 ================= */
+function nextVideo(){
+  videoIndex = (videoIndex + 1) % VIDEOS.length;
+  const v = VIDEOS[videoIndex];
+  $('videoEmoji').textContent = v.emoji;
+  $('videoTitle').textContent = v.title;
+  $('videoCard').style.background = v.bg;
+  $('videoLike').textContent = '🤍';
+}
+function moveGameTarget(){
+  const area = $('gameArea'), target = $('gameTarget');
+  const w = area.clientWidth, h = area.clientHeight;
+  if (!w || !h) return;
+  target.style.left = rand(38, w-38) + 'px';
+  target.style.top  = rand(42, h-38) + 'px';
+}
+function addChatMsg(who, text){
+  const div = document.createElement('div');
+  div.className = 'chat-msg ' + (who === 'me' ? 'me' : 'them');
+  div.textContent = text;
+  const list = $('chatList');
+  list.appendChild(div);
+  list.scrollTop = list.scrollHeight;
+}
+function resetChat(){
+  $('chatList').innerHTML = '';
+  addChatMsg('them', pick(CHAT_MSGS));
+  addChatMsg('them', pick(CHAT_MSGS));
+}
+function startReply(){
+  if (!state || state.phase !== 'playing' || state.lookingUp) return;
+  if (replyHold) return;
+  replyHold = true;
+  const bar = $('replyProgress');
+  let p = 0;
+  replyTimer = setInterval(() => {
+    if (!state || state.phase !== 'playing' || !replyHold){ cancelReply(); return; }
+    p += 0.06;
+    bar.style.width = Math.min(100, p*100) + '%';
+    if (p >= 1){
+      cancelReply();
+      state.score += 3;
+      state.suspicion += 2;
+      state.runStats.chatMessages++;
+      state.runStats.activeOps++;
+      state.runStats.usedApp.chat = true;
+      addChatMsg('me', pick(CHAT_MSGS));
+      setTimeout(() => {
+        if (state && state.phase === 'playing'){
+          addChatMsg('them', pick(CHAT_MSGS));
+          state.suspicion += 4;
+        }
+      }, rand(500, 1400));
+    }
+  }, 60);
+}
+function cancelReply(){
+  replyHold = false;
+  if (replyTimer){ clearInterval(replyTimer); replyTimer = null; }
+  $('replyProgress').style.width = '0%';
+}
+
+/* ================= 应用切换 ================= */
+function setApp(name){
+  state.app = name;
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  $('panel' + name.charAt(0).toUpperCase() + name.slice(1)).classList.add('active');
+  document.querySelectorAll('.app-btn').forEach(b => b.classList.remove('active'));
+  $('btnApp' + name.charAt(0).toUpperCase() + name.slice(1)).classList.add('active');
+  if (name === 'game') requestAnimationFrame(moveGameTarget);
+  if (name === 'chat') requestAnimationFrame(() => {
+    const list = $('chatList'); list.scrollTop = list.scrollHeight;
+  });
+}
+
+/* ================= 开始 / 返回 ================= */
+function startGame(){
+  clearTimeout(transitionTimer);
+  $('transitionOverlay').classList.add('hidden');
+  reset();
+  state.phase = 'playing';
+  $('homeScreen').classList.add('hidden');
+  $('gameScreen').classList.remove('hidden');
+  $('endScreen').classList.add('hidden');
+  $('shareModal').classList.add('hidden');
+  setApp('video');
+  resetChat();
+  updateTeacherVisual();
+  lastFrame = performance.now();
+}
+
+function goHome(){
+  clearTimeout(transitionTimer);
+  $('transitionOverlay').classList.add('hidden');
+  $('gameScreen').classList.add('hidden');
+  $('endScreen').classList.add('hidden');
+  $('shareModal').classList.add('hidden');
+  $('homeScreen').classList.remove('hidden');
+  renderPoints(); renderHomeBadges();
+}
+
+/* ================= 模态控制 ================= */
+function openModal(id){
+  if (id === 'shopModal'){ shopTab = 'dims'; renderShop(); }
+  else if (id === 'bagModal') renderBag();
+  else if (id === 'helperModal') renderHelper();
+  else if (id === 'achModal') renderAch();
+  $(id).classList.remove('hidden');
+}
+function closeModal(id){ $(id).classList.add('hidden'); }
+
+/* ================= 事件绑定 ================= */
+function bindEvents(){
+  document.querySelectorAll('.diff-btn').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('.diff-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      currentDiffKey = b.dataset.diff;
+    };
+  });
+
+  $('navShop').onclick = () => openModal('shopModal');
+  $('navHelper').onclick = () => openModal('helperModal');
+  $('navBag').onclick = () => openModal('bagModal');
+  $('navAch').onclick = () => openModal('achModal');
+
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.onclick = () => closeModal(btn.dataset.close);
+  });
+
+  document.querySelectorAll('.tab').forEach(t => {
+    t.onclick = () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      shopTab = t.dataset.tab;
+      renderShop();
+    };
+  });
+
+  $('shopBody').onclick = e => {
+    const buy = e.target.closest('[data-buy]');
+    if (buy){ buyItem(buy.dataset.buy); return; }
+    const dim = e.target.closest('[data-dim]');
+    if (dim){ upgradeDim(dim.dataset.dim); return; }
+  };
+
+  $('bagModal').onclick = e => {
+    const eq = e.target.closest('[data-equip]');
+    if (eq){ equipItem(eq.dataset.equip); return; }
+    const uq = e.target.closest('[data-unequip]');
+    if (uq){ unequipItem(uq.dataset.unequip); return; }
+  };
+
+  $('helperModal').onclick = e => {
+    const un = e.target.closest('[data-unlock]');
+    if (un){ unlockHelper(un.dataset.unlock); return; }
+    const eh = e.target.closest('[data-equip-helper]');
+    if (eh){ equipHelper(eh.dataset.equipHelper); return; }
+    const uh = e.target.closest('[data-unequip-helper]');
+    if (uh){ unequipHelper(uh.dataset.unequipHelper); return; }
+  };
+
+  $('btnAppVideo').onclick = () => setApp('video');
+  $('btnAppGame').onclick  = () => setApp('game');
+  $('btnAppChat').onclick  = () => setApp('chat');
+
+  const lookBtn = $('btnLookUp');
+  lookBtn.addEventListener('pointerdown', e => { e.preventDefault(); if (state && state.phase==='playing') doLookUp(); });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev => {
+    lookBtn.addEventListener(ev, () => { if (state) state.lookingUp = false; });
+  });
+
+  $('btnHide').onclick = () => {
+    if (!state || state.phase !== 'playing') return;
+    state.hiddenPhone = !state.hiddenPhone;
+    if (state.hiddenPhone){
+      state.runStats.hides++;
+      if (teacher.watching && performance.now() - state.lastGazeTime < 300) state.runStats.quickHide = true;
+    }
+  };
+
+  $('btnMute').onclick = () => {
+    if (!state || state.phase !== 'playing') return;
+    if (state.items.mute <= 0 || state.muteTimer > 0) return;
+    state.items.mute--;
+    state.muteTimer = 8;
+    state.runStats.muteUses++;
+    state.runStats.activeOps++;
+    showToast('🔇 已静音 8 秒','good');
+  };
+  $('btnBoard').onclick = () => {
+    if (!state || state.phase !== 'playing') return;
+    if (state.items.board <= 0 || state.boardTimer > 0) return;
+    state.items.board--;
+    state.boardTimer = 8;
+    state.runStats.boardUses++;
+    state.runStats.activeOps++;
+    showToast('📖 课本挡板 8 秒','good');
+  };
+
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space'){ e.preventDefault(); if (state && state.phase==='playing') doLookUp(); }
+    if (e.code === 'KeyH' && !e.repeat && state && state.phase==='playing') $('btnHide').click();
+    if (e.code === 'KeyM' && !e.repeat) $('btnMute').click();
+    if (e.code === 'KeyB' && !e.repeat) $('btnBoard').click();
+    if (e.code === 'Digit1') setApp('video');
+    if (e.code === 'Digit2') setApp('game');
+    if (e.code === 'Digit3') setApp('chat');
+  });
+  window.addEventListener('keyup', e => {
+    if (e.code === 'Space' && state) state.lookingUp = false;
+  });
+
+  $('videoCard').onclick = e => {
+    if (e.target.id === 'videoLike') return;
+    if (!state || state.phase !== 'playing' || state.lookingUp) return;
+    state.score += 2;
+    state.suspicion += 1.5;
+    state.runStats.videoSwipes++;
+    state.runStats.activeOps++;
+    state.runStats.usedApp.video = true;
+    nextVideo();
+  };
+  $('videoLike').onclick = e => {
+    e.stopPropagation();
+    if (!state || state.phase !== 'playing' || state.lookingUp) return;
+    if ($('videoLike').textContent === '🤍'){
+      $('videoLike').textContent = '❤️';
+      state.score += 5;
+      state.suspicion += 3;
+      state.runStats.activeOps++;
+      state.runStats.usedApp.video = true;
+    }
+  };
+
+  $('gameTarget').onclick = () => {
+    if (!state || state.phase !== 'playing' || state.lookingUp) return;
+    state.score += 3;
+    state.suspicion += 2.5;
+    state.gameHits++;
+    state.runStats.gameHits++;
+    state.runStats.activeOps++;
+    state.runStats.usedApp.game = true;
+    $('gameHits').textContent = state.gameHits;
+    const t = $('gameTarget');
+    t.classList.add('hit');
+    setTimeout(() => t.classList.remove('hit'), 200);
+    moveGameTarget();
+  };
+
+  const replyBtn = $('btnReply');
+  replyBtn.addEventListener('pointerdown', e => { e.preventDefault(); startReply(); });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev => {
+    replyBtn.addEventListener(ev, cancelReply);
+  });
+
+  $('btnStart').onclick = startGame;
+  $('btnRestart').onclick = startGame;
+  $('btnHome').onclick = goHome;
+  $('btnShare').onclick = showShareCard;
+  $('btnCloseShare').onclick = () => $('shareModal').classList.add('hidden');
+  $('btnDownload').onclick = downloadShareCard;
+}
+
+/* ================= 启动 ================= */
+SAVE = loadSave();
+initSprite();
+bindEvents();
+renderPoints();
+renderHomeBadges();
+requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>
