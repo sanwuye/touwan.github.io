@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>上课偷玩手机模拟器 v2</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:#12131a;color:#e8e8ee;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;user-select:none;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column}
+
+/* HUD */
+#hud{padding:8px 12px;background:linear-gradient(180deg,#1c1e29,#15161f);border-bottom:1px solid #2a2d3d;flex-shrink:0}
+.hud-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.status-tag{font-size:12px;font-weight:600;padding:2px 10px;border-radius:20px;background:#2a2d3d;transition:all .25s}
+.timer{font-size:12px;color:#8a8fa8;font-variant-numeric:tabular-nums}
+.bar-wrap{position:relative;height:8px;border-radius:4px;background:#252836;overflow:hidden;margin-bottom:4px}
+.bar-fill{height:100%;width:0%;border-radius:4px;transition:width .1s linear}
+#suspicionFill{background:linear-gradient(90deg,#4ade80,#facc15 55%,#f87171)}
+#exposeFill{background:linear-gradient(90deg,#facc15,#f87171);width:0%}
+#disguiseFill{background:linear-gradient(90deg,#60a5fa,#a78bfa);width:0%}
+.bar-label{font-size:10px;color:#6b7280;position:absolute;right:4px;top:-1px;line-height:10px}
+.hud-stats{display:flex;justify-content:space-between;font-size:11px;color:#8a8fa8;margin-top:2px}
+.hud-stats b{color:#e8e8ee;font-variant-numeric:tabular-nums}
+#comboTag{color:#facc15;font-weight:700;opacity:0;transition:opacity .2s}
+#comboTag.on{opacity:1}
+
+/* 舞台 */
+#stage{position:relative;flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#0e0f14}
+#stage::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 100px rgba(247,118,142,0);transition:box-shadow .1s;z-index:6}
+#stage.danger::after{box-shadow:inset 0 0 110px rgba(247,118,142,.75);animation:dangerPulse .5s infinite}
+@keyframes dangerPulse{0%,100%{box-shadow:inset 0 0 110px rgba(247,118,142,.7)}50%{box-shadow:inset 0 0 150px rgba(247,118,142,.95)}}
+#stage.warn::after{box-shadow:inset 0 0 90px rgba(250,204,21,.55)}
+#stage.window::after{box-shadow:inset 0 0 130px rgba(59,130,246,.85);animation:dangerPulse .35s infinite}
+
+/* 教室 */
+#classroom{position:absolute;inset:0;z-index:1;opacity:0;transition:opacity .25s;background:linear-gradient(180deg,#3a3f52,#1e2029 70%,#15161f);pointer-events:none}
+#classroom.show{opacity:1}
+.blackboard{position:absolute;top:6%;left:12%;right:12%;height:22%;background:#2d4a3e;border:5px solid #6b5a3e;border-radius:4px;box-shadow:inset 0 0 30px rgba(0,0,0,.5)}
+.podium{position:absolute;bottom:26%;left:50%;transform:translateX(-50%);width:120px;height:34px;background:#4a3c2a;border-radius:6px;box-shadow:0 6px 0 #2e2519}
+.desk-front{position:absolute;bottom:0;left:0;right:0;height:20%;background:linear-gradient(180deg,#2a2d3d,#1a1c26);border-top:2px solid #3a3f52}
+.teacher{position:absolute;left:50%;top:34%;transform:translate(-50%,0);transition:left .5s,top .5s,transform .5s;width:60px;z-index:2}
+.t-head{width:28px;height:28px;border-radius:50%;background:#f5c9a0;margin:0 auto;box-shadow:0 0 0 2px #2a2d3d}
+.t-body{width:60px;height:72px;border-radius:26px 26px 10px 10px;background:#4a5a7a;margin-top:-4px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.teacher.gaze .t-head{box-shadow:0 0 0 2px #2a2d3d,0 0 12px 4px rgba(247,118,142,.8)}
+
+/* 手机 */
+#phone{position:relative;z-index:3;height:min(68%,420px);aspect-ratio:9/16;background:#0a0a0f;border-radius:26px;border:3px solid #2a2d3d;box-shadow:0 20px 60px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.05);transition:transform .25s,opacity .25s,filter .25s;display:flex;flex-direction:column;overflow:hidden}
+#phone.lookup{transform:translateY(32%) scale(.78);opacity:.2}
+#phone.hidden-phone{filter:brightness(.3) saturate(.5)}
+#phone.vibrate{animation:vibrate .07s infinite}
+@keyframes vibrate{0%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}100%{transform:translateX(0)}}
+#phoneScreen{flex:1;position:relative;overflow:hidden;background:#0a0a0f}
+.panel{position:absolute;inset:0;display:none;flex-direction:column;padding:12px}
+.panel.active{display:flex}
+
+/* 短视频 */
+.video-card{flex:1;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:transform .1s;background:linear-gradient(135deg,#ff9a9e,#fecfef);box-shadow:inset 0 0 40px rgba(0,0,0,.15);position:relative}
+.video-card:active{transform:scale(.97)}
+.video-emoji{font-size:58px;line-height:1}
+.video-title{font-size:15px;font-weight:700;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.video-meta{font-size:10px;color:rgba(255,255,255,.75)}
+.video-like{position:absolute;right:10px;bottom:10px;font-size:22px;cursor:pointer;transition:transform .1s;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+.video-like:active{transform:scale(1.3)}
+
+/* 小游戏 */
+.game-area{flex:1;position:relative;border-radius:16px;background:radial-gradient(circle at 50% 45%,#1e2a4a,#0b1120);overflow:hidden;border:1px solid #2a3550}
+.game-target{position:absolute;width:54px;height:54px;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;transform:translate(-50%,-50%);transition:transform .06s;filter:drop-shadow(0 0 10px rgba(96,165,250,.6))}
+.game-target:active{transform:translate(-50%,-50%) scale(.85)}
+.game-target.hit{animation:hitPop .2s}
+@keyframes hitPop{0%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.4);opacity:.6}100%{transform:translate(-50%,-50%) scale(0);opacity:0}}
+.game-hud{position:absolute;top:8px;left:10px;font-size:11px;color:#93c5fd;font-weight:600}
+
+/* 聊天 */
+.chat-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:4px}
+.chat-list::-webkit-scrollbar{width:0}
+.chat-msg{max-width:82%;padding:7px 11px;border-radius:12px;font-size:12.5px;line-height:1.4;word-break:break-word}
+.chat-msg.them{align-self:flex-start;background:#2a2d3d;border-bottom-left-radius:4px}
+.chat-msg.me{align-self:flex-end;background:#3b82f6;border-bottom-right-radius:4px}
+.reply-btn{margin-top:6px;padding:10px;border-radius:10px;background:#3b82f6;font-size:12.5px;font-weight:600;border:none;color:#fff;cursor:pointer;font-family:inherit;position:relative;overflow:hidden}
+.reply-btn:active{transform:scale(.97)}
+.reply-btn .progress{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.25);width:0%;transition:width .05s linear}
+
+/* 声音线索 */
+#soundCue{position:absolute;right:10px;bottom:10px;z-index:7;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none}
+.cue{font-size:11px;padding:3px 8px;border-radius:12px;background:rgba(20,22,30,.85);border:1px solid #2a2d3d;color:#c8ccd8;backdrop-filter:blur(4px);animation:cueIn .2s}
+@keyframes cueIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* 巡堂距离 */
+#patrolDist{position:absolute;left:10px;top:10px;z-index:7;font-size:11px;padding:3px 8px;border-radius:12px;background:rgba(20,22,30,.85);border:1px solid #ff9e64;color:#ff9e64;display:none}
+#patrolDist.on{display:block}
+
+/* Toast */
+#toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.9);z-index:15;padding:12px 22px;border-radius:14px;font-size:14px;font-weight:700;background:rgba(20,22,30,.95);border:1px solid #3a3f52;color:#fff;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;text-align:center;max-width:80vw}
+#toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#toast.good{border-color:#4ade80;color:#4ade80}
+#toast.warn{border-color:#facc15;color:#facc15}
+#toast.danger{border-color:#f87171;color:#f87171}
+
+/* 控制栏 */
+#controls{flex-shrink:0;display:flex;flex-wrap:wrap;gap:5px;padding:7px 8px;background:#15161f;border-top:1px solid #2a2d3d}
+#controls button{flex:1 1 auto;min-width:54px;font-family:inherit;font-size:11.5px;font-weight:600;padding:9px 4px;border-radius:9px;border:none;color:#e8e8ee;background:#252836;cursor:pointer;transition:background .15s,transform .1s;touch-action:none;position:relative}
+#controls button:active{transform:scale(.95);background:#32364a}
+#controls button.active{background:#3b82f6;color:#fff}
+#controls button:disabled{opacity:.35;cursor:not-allowed}
+#btnLookUp{background:#2d3a2d}
+#btnLookUp:active{background:#3a4a3a}
+#btnHide.on{background:#4a3a2d}
+#btnMute,#btnBoard{font-size:10.5px}
+#btnMute .cnt,#btnBoard .cnt{position:absolute;top:2px;right:4px;font-size:9px;color:#8a8fa8}
+
+/* 遮罩 */
+.overlay{position:fixed;inset:0;z-index:20;background:rgba(8,9,14,.94);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
+.overlay.hidden{display:none}
+.overlay h1{font-size:22px;letter-spacing:1px}
+.overlay h2{font-size:20px}
+.overlay p{font-size:13px;color:#9aa0b8;line-height:1.7}
+.big-btn{margin-top:8px;padding:13px 36px;border-radius:13px;background:#3b82f6;color:#fff;border:none;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;box-shadow:0 8px 24px rgba(59,130,246,.35)}
+.big-btn:active{transform:scale(.96)}
+.end-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(100%,300px);margin-top:4px}
+.stat{background:#1c1e29;border:1px solid #2a2d3d;border-radius:11px;padding:10px 6px}
+.stat b{display:block;font-size:18px;color:#fff;margin-bottom:2px}
+.stat span{font-size:10.5px;color:#8a8fa8}
+.rating{font-size:38px;font-weight:900;background:linear-gradient(135deg,#facc15,#f87171);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-top:2px}
+</style>
+</head>
+<body>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="hud-row">
+    <span id="teacherStatus" class="status-tag">讲课</span>
+    <span id="timeLeft" class="timer">02:30</span>
+  </div>
+  <div class="bar-wrap"><div id="suspicionFill" class="bar-fill"></div><span class="bar-label">怀疑</span></div>
+  <div class="bar-wrap"><div id="exposeFill" class="bar-fill"></div><span class="bar-label">暴露</span></div>
+  <div class="bar-wrap"><div id="disguiseFill" class="bar-fill"></div><span class="bar-label">伪装</span></div>
+  <div class="hud-stats">
+    <span>偷玩 <b id="phoneTime">0.0</b>s</span>
+    <span>得分 <b id="score">0</b></span>
+    <span id="comboTag">连击 ×0</span>
+  </div>
+</div>
+
+<!-- 舞台 -->
+<div id="stage">
+  <div id="classroom">
+    <div class="blackboard"></div>
+    <div class="podium"></div>
+    <div id="teacher" class="teacher">
+      <div class="t-head"></div>
+      <div class="t-body"></div>
+    </div>
+    <div class="desk-front"></div>
+  </div>
+
+  <div id="phone">
+    <div id="phoneScreen">
+      <div id="panelVideo" class="panel active">
+        <div class="video-card" id="videoCard">
+          <div class="video-emoji" id="videoEmoji">🐱</div>
+          <div class="video-title" id="videoTitle">猫咪打哈欠</div>
+          <div class="video-meta">点击切换下一个</div>
+          <div class="video-like" id="videoLike">🤍</div>
+        </div>
+      </div>
+      <div id="panelGame" class="panel">
+        <div class="game-area" id="gameArea">
+          <div class="game-hud">打地鼠 <b id="gameHits">0</b></div>
+          <div class="game-target" id="gameTarget">🎯</div>
+        </div>
+      </div>
+      <div id="panelChat" class="panel">
+        <div class="chat-list" id="chatList"></div>
+        <button id="btnReply" class="reply-btn">按住回复<span class="progress" id="replyProgress"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="patrolDist">👣 老师距离 <b id="patrolDistNum">100</b>%</div>
+  <div id="soundCue"></div>
+</div>
+
+<!-- 控制栏 -->
+<div id="controls">
+  <button id="btnAppVideo" class="app-btn active">📱 短视频</button>
+  <button id="btnAppGame" class="app-btn">🎮 小游戏</button>
+  <button id="btnAppChat" class="app-btn">💬 聊天</button>
+  <button id="btnLookUp" class="act-btn">👀 抬头</button>
+  <button id="btnHide" class="act-btn">🙈 藏手机</button>
+  <button id="btnMute" class="act-btn">🔇 静音<span class="cnt" id="muteCnt">2</span></button>
+  <button id="btnBoard" class="act-btn">📖 挡板<span class="cnt" id="boardCnt">2</span></button>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- 开始 -->
+<div id="startScreen" class="overlay">
+  <h1>上课偷玩手机模拟器 v2</h1>
+  <p>老师在讲台上讲课，你在座位上偷玩手机。<br>
+  <span style="color:#6b7280">空格/按住「抬头」· H 藏手机 · M 静音 · B 挡板 · 1/2/3 切应用</span></p>
+  <button id="btnStart" class="big-btn">开始上课</button>
+</div>
+
+<!-- 结算 -->
+<div id="endScreen" class="overlay hidden">
+  <h2 id="endTitle">被发现了！</h2>
+  <p id="endReason"></p>
+  <div class="rating" id="endRating">B</div>
+  <div class="end-stats" id="endStats"></div>
+  <button id="btnRestart" class="big-btn">再来一局</button>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= 配置 ================= */
+const CFG = {
+  duration: 150,
+  catchTime: 1.5,
+  suspicionMax: 100,
+  callTimeout: 1.5,
+  warnWindow: 0.8,
+};
+
+const APPS = {
+  video: { gain: 1.0, risk: 1.0, name: '短视频' },
+  game:  { gain: 1.4, risk: 1.6, name: '小游戏' },
+  chat:  { gain: 1.1, risk: 1.3, name: '聊天' },
+};
+
+const TEACHER_STATES = {
+  lecture:  { name: '讲课', risk: 6,  min: 4,   max: 7,   color: '#7aa2f7', watching: false },
+  board:    { name: '板书', risk: 2,  min: 3,   max: 5,   color: '#9ece6a', watching: false },
+  question: { name: '提问', risk: 12, min: 2,   max: 3.5, color: '#e0af68', watching: true  },
+  patrol:   { name: '巡堂', risk: 20, min: 3,   max: 5,   color: '#ff9e64', watching: true  },
+  stare:    { name: '盯梢', risk: 30, min: 1.5, max: 2.5, color: '#f7768e', watching: true  },
+};
+
+const VIDEOS = [
+  { emoji:'🐱', title:'猫咪打哈欠',   bg:'linear-gradient(135deg,#ff9a9e,#fecfef)' },
+  { emoji:'🍜', title:'深夜拉面探店', bg:'linear-gradient(135deg,#ffecd2,#fcb69f)' },
+  { emoji:'🎮', title:'游戏高光时刻', bg:'linear-gradient(135deg,#a18cd1,#fbc2eb)' },
+  { emoji:'🏋️', title:'健身挑战',     bg:'linear-gradient(135deg,#84fab0,#8fd3f4)' },
+  { emoji:'🐶', title:'狗狗学走路',   bg:'linear-gradient(135deg,#ffd1ff,#fad0c4)' },
+  { emoji:'🌊', title:'海边日落',     bg:'linear-gradient(135deg,#89f7fe,#66a6ff)' },
+];
+
+const CHAT_MSGS = ['在干嘛呢？','哈哈哈哈哈哈','晚上一起吃饭？','你作业写完了吗','快看这个视频','下课了没','老师刚才是不是看你了','笑死我了'];
+
+/* ================= 状态 ================= */
+let state, teacher, lastFrame = 0, videoIndex = 0, toastTimer = null;
+let replyTimer = null, replyHold = false;
+
+/* ================= 工具 ================= */
+const $ = id => document.getElementById(id);
+const rand = (a,b) => a + Math.random()*(b-a);
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+function fmtTime(s){ s = Math.max(0,s); return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'); }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function showToast(msg, type){
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'show ' + (type||'');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ t.className=''; }, 1300);
+}
+
+/* ================= 初始化 ================= */
+function reset(){
+  state = {
+    phase: 'ready',
+    elapsed: 0,
+    phoneTime: 0,
+    score: 0,
+    suspicion: 0,
+    exposure: 0,
+    disguise: 0,
+    combo: 0,
+    comboTimer: 0,
+    app: 'video',
+    lookingUp: false,
+    hiddenPhone: false,
+    items: { mute: 2, board: 2 },
+    muteTimer: 0,
+    boardTimer: 0,
+    event: null,
+    nextEventTime: rand(14, 22),
+    gameHits: 0,
+  };
+  teacher = { type:'lecture', timer:5, watching:false, preWarn:false, gazeTimer:2, distance:100, calledPlayer:false, callTimer:0 };
+  videoIndex = 0;
+
+  $('suspicionFill').style.width = '0%';
+  $('exposeFill').style.width = '0%';
+  $('disguiseFill').style.width = '0%';
+  $('phoneTime').textContent = '0.0';
+  $('score').textContent = '0';
+  $('comboTag').textContent = '连击 ×0';
+  $('comboTag').classList.remove('on');
+  $('stage').className = '';
+  $('phone').className = '';
+  $('classroom').classList.remove('show');
+  $('btnHide').classList.remove('on');
+  $('btnLookUp').classList.remove('active');
+  $('muteCnt').textContent = '2';
+  $('boardCnt').textContent = '2';
+  $('btnMute').disabled = false;
+  $('btnBoard').disabled = false;
+  $('teacherStatus').textContent = '讲课';
+  $('timeLeft').textContent = fmtTime(CFG.duration);
+  $('soundCue').innerHTML = '';
+  $('patrolDist').classList.remove('on');
+  $('gameHits').textContent = '0';
+  $('videoLike').textContent = '🤍';
+  replyHold = false;
+  cancelReply();
+}
+
+/* ================= 老师 AI ================= */
+function nextTeacherState(cur){
+  const pool = {
+    lecture:  ['board','board','question','patrol','lecture','lecture'],
+    board:    ['lecture','lecture','question'],
+    question: ['lecture','board'],
+    patrol:   ['lecture','lecture','question'],
+    stare:    ['lecture'],
+  }[cur] || ['lecture'];
+  return pick(pool);
+}
+
+function switchTeacherState(){
+  const next = nextTeacherState(teacher.type);
+  teacher.type = next;
+  const ts = TEACHER_STATES[next];
+  teacher.timer = rand(ts.min, ts.max);
+  teacher.watching = ts.watching;
+  teacher.preWarn = false;
+  teacher.distance = 100;
+  teacher.calledPlayer = false;
+  teacher.gazeTimer = teacher.watching ? rand(1.8,3) : rand(2,4);
+
+  if (next === 'question'){
+    teacher.calledPlayer = Math.random() < 0.4;
+    teacher.callTimer = CFG.callTimeout;
+    if (teacher.calledPlayer){
+      showToast('⚠️ 老师要点名了！快抬头！', 'warn');
+    }
+  }
+  updateTeacherVisual();
+}
+
+function updateTeacherVisual(){
+  const el = $('teacher');
+  const t = teacher.type;
+  if (t === 'board'){ el.style.left='28%'; el.style.top='20%'; el.style.transform='translate(-50%,0) scale(.85)'; }
+  else if (t === 'patrol'){ el.style.left='50%'; el.style.top='56%'; el.style.transform='translate(-50%,0) scale(1.7)'; }
+  else { el.style.left='50%'; el.style.top='34%'; el.style.transform='translate(-50%,0) scale(1)'; }
+  el.classList.toggle('gaze', teacher.watching);
+}
+
+/* ================= 主循环 ================= */
+function loop(now){
+  const dt = Math.min((now - lastFrame)/1000, 0.1);
+  lastFrame = now;
+  if (state && state.phase === 'playing') update(dt);
+  requestAnimationFrame(loop);
+}
+
+function update(dt){
+  state.elapsed += dt;
+  if (state.elapsed >= CFG.duration){ endGame(true); return; }
+
+  updateTeacher(dt);
+  updateEvents(dt);
+  updatePlayer(dt);
+  render();
+}
+
+function updateTeacher(dt){
+  const ts = TEACHER_STATES[teacher.type];
+
+  // 注视预告（lecture 状态下）
+  if (teacher.type === 'lecture'){
+    teacher.gazeTimer -= dt;
+    if (teacher.gazeTimer <= CFG.warnWindow && teacher.gazeTimer > 0 && !teacher.watching && !teacher.preWarn){
+      teacher.preWarn = true;
+    }
+    if (teacher.gazeTimer <= 0){
+      teacher.watching = !teacher.watching;
+      teacher.preWarn = false;
+      teacher.gazeTimer = teacher.watching ? rand(1.8,3) : rand(2,4);
+      $('teacher').classList.toggle('gaze', teacher.watching);
+    }
+  } else {
+    teacher.watching = ts.watching;
+  }
+
+  // 巡堂距离
+  if (teacher.type === 'patrol'){
+    teacher.distance = Math.max(0, teacher.distance - dt * 22);
+    $('patrolDist').classList.add('on');
+    $('patrolDistNum').textContent = Math.floor(teacher.distance);
+  } else {
+    $('patrolDist').classList.remove('on');
+  }
+
+  // 提问点名倒计时
+  if (teacher.type === 'question' && teacher.calledPlayer){
+    teacher.callTimer -= dt;
+    if (teacher.callTimer <= 0){
+      teacher.calledPlayer = false;
+      if (state.lookingUp){
+        // 已抬头，正常应答（已在 doLookUp 里处理）
+      } else if (state.hiddenPhone){
+        state.suspicion += 20;
+        showToast('藏了手机但没抬头，老师有点怀疑', 'warn');
+      } else {
+        endGame(false, '被老师点名时还在玩手机');
+        return;
+      }
+    }
+  }
+
+  // 状态切换
+  teacher.timer -= dt;
+  if (teacher.timer <= 0) switchTeacherState();
+}
+
+/* ================= 随机事件 ================= */
+function updateEvents(dt){
+  // 冷却
+  if (state.muteTimer > 0) state.muteTimer -= dt;
+  if (state.boardTimer > 0) state.boardTimer -= dt;
+
+  // 调度
+  state.nextEventTime -= dt;
+  if (state.nextEventTime <= 0 && !state.event){
+    triggerRandomEvent();
+    state.nextEventTime = rand(16, 26);
+  }
+
+  // 事件处理
+  if (state.event){
+    state.event.timer -= dt;
+    if (state.event.type === 'vibrate'){
+      if (state.muteTimer > 0){ state.event = null; return; }
+      if (state.event.timer <= 0){
+        state.suspicion += 16;
+        state.event = null;
+        showToast('没静音，震动被听到了！怀疑+16', 'danger');
+      }
+    } else if (state.event.type === 'call'){
+      if (state.muteTimer > 0 && state.hiddenPhone){ state.event = null; return; }
+      if (state.event.timer <= 0){
+        endGame(false, '手机铃声响了，全班都听到了');
+        return;
+      }
+    } else if (state.event.type === 'window'){
+      if (state.hiddenPhone){ state.event = null; return; }
+      if (state.event.timer <= 0){
+        endGame(false, '班主任从窗边看到你在玩手机');
+        return;
+      }
+    }
+  }
+}
+
+function triggerRandomEvent(){
+  const r = Math.random();
+  if (r < 0.4){
+    state.event = { type:'vibrate', timer:2.5 };
+    showToast('📳 手机震动了！按 M 静音', 'warn');
+  } else if (r < 0.7){
+    state.event = { type:'call', timer:2.0 };
+    showToast('📞 来电话了！静音 + 藏手机！', 'danger');
+  } else {
+    state.event = { type:'window', timer:2.0 };
+    showToast('👀 班主任出现在窗边！快藏手机！', 'danger');
+  }
+}
+
+/* ================= 玩家逻辑 ================= */
+function updatePlayer(dt){
+  const app = APPS[state.app];
+  const onPhone = !state.lookingUp;
+  const ts = TEACHER_STATES[teacher.type];
+
+  if (onPhone){
+    state.phoneTime += dt;
+
+    // 连击
+    state.comboTimer += dt;
+    if (state.comboTimer >= 5){ state.comboTimer = 0; state.combo++; }
+
+    const gainMul = (state.hiddenPhone ? 0.5 : 1) * (1 + state.combo * 0.1);
+    state.score += dt * app.gain * gainMul * 10;
+
+    // 风险
+    let risk = ts.risk * app.risk;
+    if (teacher.watching) risk *= 3;
+    if (state.hiddenPhone) risk *= 0.5;
+    risk *= (1 - state.disguise / 200);          // 伪装减风险
+    if (state.boardTimer > 0) risk *= 0.4;        // 挡板
+    if (teacher.type === 'patrol'){
+      risk *= 1 + (100 - teacher.distance) / 100; // 越近越危险
+    }
+    state.suspicion += risk * dt;
+
+    // 暴露
+    if (teacher.watching && !state.hiddenPhone && state.boardTimer <= 0){
+      state.exposure += dt;
+      if (state.exposure >= CFG.catchTime){
+        endGame(false, '老师当场发现了你在玩手机');
+        return;
+      }
+    } else {
+      state.exposure = Math.max(0, state.exposure - dt * 2.5);
+    }
+  } else {
+    // 抬头
+    state.suspicion = Math.max(0, state.suspicion - 15 * dt);
+    state.exposure = Math.max(0, state.exposure - dt * 3);
+    state.disguise = Math.min(100, state.disguise + 4 * dt);
+    state.combo = 0;
+    state.comboTimer = 0;
+  }
+
+  state.suspicion = clamp(state.suspicion, 0, CFG.suspicionMax);
+  state.exposure = clamp(state.exposure, 0, CFG.catchTime);
+  state.disguise = clamp(state.disguise, 0, 100);
+
+  if (state.suspicion >= CFG.suspicionMax){
+    endGame(false, '老师的怀疑度爆表了');
+    return;
+  }
+}
+
+/* ================= 渲染 ================= */
+function render(){
+  $('timeLeft').textContent = fmtTime(CFG.duration - state.elapsed);
+  $('suspicionFill').style.width = state.suspicion + '%';
+  $('exposeFill').style.width = (state.exposure / CFG.catchTime * 100) + '%';
+  $('disguiseFill').style.width = state.disguise + '%';
+  $('phoneTime').textContent = state.phoneTime.toFixed(1);
+  $('score').textContent = Math.floor(state.score);
+
+  const ct = $('comboTag');
+  ct.textContent = '连击 ×' + state.combo;
+  ct.classList.toggle('on', state.combo > 0);
+
+  const ts = TEACHER_STATES[teacher.type];
+  const tag = $('teacherStatus');
+  tag.textContent = ts.name;
+  tag.style.background = ts.color + '22';
+  tag.style.color = ts.color;
+
+  // 舞台状态
+  const st = $('stage');
+  st.classList.toggle('danger', state.exposure > 0.15);
+  st.classList.toggle('warn', teacher.preWarn && !teacher.watching);
+  st.classList.toggle('window', state.event && state.event.type === 'window');
+
+  $('phone').classList.toggle('lookup', state.lookingUp);
+  $('phone').classList.toggle('hidden-phone', state.hiddenPhone);
+  $('phone').classList.toggle('vibrate', state.event && state.event.type === 'vibrate' && state.muteTimer <= 0);
+  $('classroom').classList.toggle('show', state.lookingUp);
+  $('btnHide').classList.toggle('on', state.hiddenPhone);
+  $('btnLookUp').classList.toggle('active', state.lookingUp);
+  $('muteCnt').textContent = state.items.mute;
+  $('boardCnt').textContent = state.items.board;
+  $('btnMute').disabled = state.items.mute <= 0 || state.muteTimer > 0;
+  $('btnBoard').disabled = state.items.board <= 0 || state.boardTimer > 0;
+
+  // 声音线索
+  renderSoundCues();
+}
+
+function renderSoundCues(){
+  const cues = [];
+  if (state.event && state.event.type === 'vibrate' && state.muteTimer <= 0)
+    cues.push({ icon:'📳', text:'手机震动' });
+  if (state.event && state.event.type === 'call')
+    cues.push({ icon:'📞', text:'来电中' });
+  if (state.event && state.event.type === 'window')
+    cues.push({ icon:'👀', text:'班主任在窗边' });
+  if (teacher.type === 'board') cues.push({ icon:'✏️', text:'粉笔声' });
+  if (teacher.type === 'patrol') cues.push({ icon:'👣', text:'脚步声' });
+  if (teacher.watching && !teacher.type.includes('board'))
+    cues.push({ icon:'👁️', text:'老师注视' });
+  if (teacher.preWarn) cues.push({ icon:'⚠️', text:'老师要转头了' });
+
+  $('soundCue').innerHTML = cues.map(c =>
+    `<div class="cue">${c.icon} ${c.text}</div>`).join('');
+}
+
+/* ================= 抬头 ================= */
+function doLookUp(){
+  state.lookingUp = true;
+  if (teacher.type === 'question' && teacher.calledPlayer){
+    teacher.calledPlayer = false;
+    state.disguise = Math.min(100, state.disguise + 15);
+    state.suspicion = Math.max(0, state.suspicion - 15);
+    showToast('✅ 回答正确！伪装+15', 'good');
+  }
+}
+
+/* ================= 结束 ================= */
+function endGame(win, reason){
+  state.phase = 'over';
+  cancelReply();
+  const score = Math.floor(state.score);
+  let rating = 'C';
+  if (state.phoneTime >= 90 && state.disguise >= 40) rating = 'S';
+  else if (state.phoneTime >= 60) rating = 'A';
+  else if (state.phoneTime >= 30) rating = 'B';
+
+  $('endTitle').textContent = win ? '🎉 下课铃响了！' : '💀 被发现了';
+  $('endReason').textContent = win ? '你成功混过了这节课。' : (reason || '手机被老师没收了。');
+  $('endRating').textContent = rating;
+  $('endStats').innerHTML = `
+    <div class="stat"><b>${state.phoneTime.toFixed(1)}s</b><span>本局偷玩时长</span></div>
+    <div class="stat"><b>${score}</b><span>得分</span></div>
+    <div class="stat"><b>${state.combo}</b><span>最高连击</span></div>
+    <div class="stat"><b>${Math.floor(state.disguise)}</b><span>伪装值</span></div>
+    <div class="stat"><b>${Math.floor(state.suspicion)}%</b><span>最终怀疑度</span></div>
+    <div class="stat"><b>${win ? '存活' : '被抓'}</b><span>结果</span></div>
+  `;
+  $('endScreen').classList.remove('hidden');
+}
+
+/* ================= 手机内容 ================= */
+function nextVideo(){
+  videoIndex = (videoIndex + 1) % VIDEOS.length;
+  const v = VIDEOS[videoIndex];
+  $('videoEmoji').textContent = v.emoji;
+  $('videoTitle').textContent = v.title;
+  $('videoCard').style.background = v.bg;
+  $('videoLike').textContent = '🤍';
+}
+
+function moveGameTarget(){
+  const area = $('gameArea'), target = $('gameTarget');
+  const w = area.clientWidth, h = area.clientHeight;
+  if (!w || !h) return;
+  target.style.left = rand(34, w-34) + 'px';
+  target.style.top  = rand(40, h-34) + 'px';
+}
+
+function addChatMsg(who, text){
+  const div = document.createElement('div');
+  div.className = 'chat-msg ' + (who === 'me' ? 'me' : 'them');
+  div.textContent = text;
+  const list = $('chatList');
+  list.appendChild(div);
+  list.scrollTop = list.scrollHeight;
+}
+function resetChat(){
+  $('chatList').innerHTML = '';
+  addChatMsg('them', pick(CHAT_MSGS));
+  addChatMsg('them', pick(CHAT_MSGS));
+}
+
+/* 聊天按住回复 */
+function startReply(){
+  if (!state || state.phase !== 'playing' || state.lookingUp) return;
+  if (replyHold) return;
+  replyHold = true;
+  const bar = $('replyProgress');
+  let p = 0;
+  replyTimer = setInterval(() => {
+    if (!state || state.phase !== 'playing' || !replyHold){ cancelReply(); return; }
+    p += 0.06;
+    bar.style.width = Math.min(100, p*100) + '%';
+    if (p >= 1){
+      cancelReply();
+      state.score += 3;
+      state.suspicion += 2;
+      addChatMsg('me', pick(CHAT_MSGS));
+      setTimeout(() => {
+        if (state && state.phase === 'playing'){
+          addChatMsg('them', pick(CHAT_MSGS));
+          state.suspicion += 4;
+        }
+      }, rand(500, 1400));
+    }
+  }, 60);
+}
+function cancelReply(){
+  replyHold = false;
+  if (replyTimer){ clearInterval(replyTimer); replyTimer = null; }
+  $('replyProgress').style.width = '0%';
+}
+
+/* ================= 应用切换 ================= */
+function setApp(name){
+  state.app = name;
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  $('panel' + name.charAt(0).toUpperCase() + name.slice(1)).classList.add('active');
+  document.querySelectorAll('.app-btn').forEach(b => b.classList.remove('active'));
+  $('btnApp' + name.charAt(0).toUpperCase() + name.slice(1)).classList.add('active');
+  if (name === 'game') requestAnimationFrame(moveGameTarget);
+  if (name === 'chat') requestAnimationFrame(() => {
+    const list = $('chatList'); list.scrollTop = list.scrollHeight;
+  });
+}
+
+/* ================= 开始 ================= */
+function startGame(){
+  reset();
+  state.phase = 'playing';
+  $('startScreen').classList.add('hidden');
+  $('endScreen').classList.add('hidden');
+  setApp('video');
+  resetChat();
+  updateTeacherVisual();
+  lastFrame = performance.now();
+}
+
+/* ================= 事件绑定 ================= */
+function bindEvents(){
+  $('btnAppVideo').onclick = () => setApp('video');
+  $('btnAppGame').onclick  = () => setApp('game');
+  $('btnAppChat').onclick  = () => setApp('chat');
+
+  const lookBtn = $('btnLookUp');
+  lookBtn.addEventListener('pointerdown', e => { e.preventDefault(); if (state && state.phase==='playing') doLookUp(); });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev => {
+    lookBtn.addEventListener(ev, () => { if (state) state.lookingUp = false; });
+  });
+
+  $('btnHide').onclick = () => { if (state && state.phase==='playing') state.hiddenPhone = !state.hiddenPhone; };
+
+  $('btnMute').onclick = () => {
+    if (!state || state.phase !== 'playing') return;
+    if (state.items.mute <= 0 || state.muteTimer > 0) return;
+    state.items.mute--;
+    state.muteTimer = 8;
+    showToast('🔇 已静音 8 秒', 'good');
+  };
+  $('btnBoard').onclick = () => {
+    if (!state || state.phase !== 'playing') return;
+    if (state.items.board <= 0 || state.boardTimer > 0) return;
+    state.items.board--;
+    state.boardTimer = 8;
+    showToast('📖 课本挡板 8 秒', 'good');
+  };
+
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space'){ e.preventDefault(); if (state && state.phase==='playing') doLookUp(); }
+    if (e.code === 'KeyH' && !e.repeat && state && state.phase==='playing') state.hiddenPhone = !state.hiddenPhone;
+    if (e.code === 'KeyM' && !e.repeat) $('btnMute').click();
+    if (e.code === 'KeyB' && !e.repeat) $('btnBoard').click();
+    if (e.code === 'Digit1') setApp('video');
+    if (e.code === 'Digit2') setApp('game');
+    if (e.code === 'Digit3') setApp('chat');
+  });
+  window.addEventListener('keyup', e => {
+    if (e.code === 'Space' && state) state.lookingUp = false;
+  });
+
+  $('videoCard').onclick = e => {
+    if (e.target.id === 'videoLike') return;
+    if (!state || state.phase !== 'playing' || state.lookingUp) return;
+    state.score += 2;
+    state.suspicion += 1.5;
+    nextVideo();
+  };
+  $('videoLike').onclick = e => {
+    e.stopPropagation();
+    if (!state || state.phase !== 'playing' || state.lookingUp) return;
+    if ($('videoLike').textContent === '🤍'){
+      $('videoLike').textContent = '❤️';
+      state.score += 5;
+      state.suspicion += 3;
+    }
+  };
+
+  $('gameTarget').onclick = () => {
+    if (!state || state.phase !== 'playing' || state.lookingUp) return;
+    state.score += 3;
+    state.suspicion += 2.5;
+    state.gameHits++;
+    $('gameHits').textContent = state.gameHits;
+    const t = $('gameTarget');
+    t.classList.add('hit');
+    setTimeout(() => t.classList.remove('hit'), 200);
+    moveGameTarget();
+  };
+
+  const replyBtn = $('btnReply');
+  replyBtn.addEventListener('pointerdown', e => { e.preventDefault(); startReply(); });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev => {
+    replyBtn.addEventListener(ev, cancelReply);
+  });
+
+  $('btnStart').onclick = startGame;
+  $('btnRestart').onclick = startGame;
+}
+
+/* ================= 启动 ================= */
+bindEvents();
+reset();
+requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>
